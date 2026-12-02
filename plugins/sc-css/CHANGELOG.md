@@ -1,5 +1,21 @@
 # Changelog — sc-css
 
+## [0.8.0] — 2026-12-02
+
+### Added
+
+- `audit` : dimension 06 `duplication`. Elle couvre le même sélecteur répété dans un même contexte, les blocs identiques et les propriétés répétées dans une règle.
+  - Elle ignore les fallbacks et les contextes différents.
+  - Elle n'émet jamais `error`. Elle émet `info` en citant la règle intermédiaire quand une fusion pourrait changer le rendu.
+- `improve` : capacité `consolidate`.
+  - Elle fusionne seulement les doublons `warning`, revérifiés sur l'état courant, en nommant la règle conservée.
+  - Elle ne supprime un sélecteur que si la surface de classes est relevée littéralement ou si l'utilisateur la confirme explicitement.
+- Suite behave `improve/evals/consolidate-scenarios.md` (C1 à C7) : rouge 1/7, puis vert 7/7.
+
+### Changed
+
+- `improve` : la priorité P1 « code mort confirmé (aucun usage dans le HTML) » est remplacée par la règle de preuve de `consolidate`.
+
 ## [0.7.2] — 2026-09-16
 
 ### Changed
