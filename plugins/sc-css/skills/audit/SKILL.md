@@ -1,7 +1,7 @@
 ---
 name: audit
 description: >-
-  Audit CSS quality, specificity, dead code, accessibility, and modern feature opportunities after stack detection.
+  Audit CSS quality, specificity, dead code, accessibility, modern feature opportunities, and mergeable duplicate rules after stack detection.
 author: François-Xavier Guillois
 version: 0.6.0
 vibe_version: ">=1.0.0"
