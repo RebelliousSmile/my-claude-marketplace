@@ -61,16 +61,17 @@ Do not persist a second local report. A delegated AIDD skill may write its requi
 
 1. **Base**, first that applies:
    1. `--base <ref>`;
-   2. on a branch that is not the default branch: `git merge-base HEAD <default>`, the default branch being the one `origin/HEAD` points to; when it does not resolve, ask once;
+   2. on a branch that is not the default branch: `git merge-base HEAD <default>`. The default branch is the first that resolves: the one `origin/HEAD` points to, `git config init.defaultBranch` when that branch exists locally, then whichever of `main` and `master` exists locally; when none or both of the last two resolve, ask once;
    3. on the default branch: `@{u}`; without an upstream, ask once for a base.
    Never compute a merge-base of the default branch with itself. State the base and the rule that chose it.
 2. **Changes.** Changed files = commits since the base, plus the working tree: tracked changes and untracked files not ignored. When the base equals `HEAD` and the working tree is clean, or no base resolves, ask once, stating that the base is empty, for a base or a target; no delegation or write.
-3. **Scope.** The direct parent folders of the changed files. A duplicate outside them is an evidence gap naming the wider scope that would cover it.
+3. **Scope.** The direct parent folders of the changed files; a changed file at the repository root scopes to itself, never to the root. A duplicate outside them is an evidence gap naming the wider scope that would cover it.
 4. **Routes**, cumulated by touched family:
    - code or tests → `aidd-dev:04-audit`, pillar `code-quality`, on the parent folders of the touched code and test files, every touched test folder named. A touched test folder absent from the scope the audit reports having read is an evidence gap, never « no duplicate »;
    - CSS → `sc-css:audit`, dimension 06 `duplication` at least;
    - JavaScript or TypeScript → `sc-js:improve`, action `analyze`; PHP → `sc-php:improve`, action `analyze`.
    CSS is not code here: a session touching only CSS takes only the `sc-css` route. A missing `sc-*` skill is an evidence gap and the session goes on. A missing AIDD skill follows the contract's failure contract for that branch, naming the minimum version of that branch's capability.
+   Any other touched file (Markdown, JSON, YAML, configuration) enters the footprint without a route and is listed under Evidence gaps as not audited for duplication. When no touched file belongs to a routed family, say so, render the footprint, and stop: no delegation, no apply candidate.
 5. **Apply candidates.** One line per `Merge` or `Simplify` without behavior loss: route that would apply it, file, estimated gain in lines. A delegated finding that does not reduce volume, or may change behavior, is listed as reported only, with that reason.
 
 ## Apply suite

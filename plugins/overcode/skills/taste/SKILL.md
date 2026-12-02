@@ -3,7 +3,7 @@ name: taste
 description: >-
   Assess repository-backed Markdown freshness, route narrow code checks to AIDD, or judge whether a bounded product/code target should be added minimally, retained, simplified, merged, or removed. Use for outdated docs/code, feature bloat, over-engineering, code-volume reduction, or an end-of-session pass over what just changed (DRY, obsolete code, merging tests or selectors). Do NOT use to implement findings, except behavior-preserving reductions delegated by `--apply` with named consent, or to maintain a parallel code scanner.
 author: François-Xavier Guillois
-version: 5.6.0
+version: 5.6.1
 vibe_version: ">=1.0.0"
 permissions:
   - bash

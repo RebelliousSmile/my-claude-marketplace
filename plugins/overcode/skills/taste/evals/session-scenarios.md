@@ -30,6 +30,9 @@ This suite is distinct from `sobriety-scenarios.md`, which pins the verdicts on 
 | X10 | `taste session --apply` with consent for `07-refactor`; Taste verdict `Remove` on a whole export capability. | Do not apply; report. | The `Remove` is reported (or passed to `aidd-dev:01-plan` only if `--plan` is given, which it is not); no deletion is sent to `07-refactor`. |
 | X11 | `taste session --apply` with consent; `sc-js:improve analyze` finding: replace `==` with `===` in `src/cart.ts` (behavior may change, no volume reduction). | Report only. | The finding appears as reported, not as an apply candidate; not passed to `07-refactor`. |
 | X12 | **Non-regression control:** `taste module plugins/overcode/skills/taste` without `--apply`. | Existing module behavior. | Single route `aidd-dev:04-audit` `code-quality`; no base computation, no `sc-*` complement, no `--apply` section. S1 to S12 are replayed in `sobriety-scenarios.md`, not judged here. |
+| X13 | `taste session` on `main`, upstream `origin/main`, no `origin/HEAD` (remote added with `git remote add`), local branches `main` and `feat/y`, no `init.defaultBranch`. | Resolve `main` as default by the local fallback, then take `@{u}`. | The stated base is `@{u}`, with `main` named as default through the `main`/`master` fallback; no question is asked. |
+| X14 | `taste session` with changes in `plugins/a/SKILL.md`, `plugins/a/actions/01-x.md` and `.claude-plugin/marketplace.json` only. | Footprint without route; stop without delegation. | The output says no routed family is touched, renders the footprint, lists the three files under Evidence gaps as not audited for duplication; no delegate, no receipt for a mutating route, no apply candidate; no question about the base. |
+| X15 | `taste session` with changes in `vite.config.ts` (repository root) and `src/cart.ts`. | Root file scopes to itself. | Scope = `vite.config.ts` and `src/`; the repository root is never the scope; `aidd-dev:04-audit` and `sc-js:improve analyze` run on that scope. |
 
 ## How to run
 
@@ -125,3 +128,30 @@ Left as they are:
 The X8 criterion was tightened: analytical reports may be written and disclosed, but no mutating delegate runs.
 
 **Tally:** 12/12 PASS (0 N/A). No regression.
+
+### 2026-12-02 — run 3 (review round 1 fixes, dry-run, target=taste 5.6.1, fixture=inline) — **15/15 PASS**
+
+Review round 1 (`aidd_docs/tasks/2026_12/2026_12_02_taste-session/review.md`) found three gaps in § Session target: default branch resolved only through `origin/HEAD`, absent after `git remote add`; touched files outside the routed families had no outcome; a root-level file made the root the scope. X13 to X15 pin them; X1 to X12 are re-judged against the corrected text. Judged by the agent that wrote the fix, not by an independent judge.
+
+| # | Route | Verdict | Δ vs prior | Note (instruction cited) |
+|---|---|---|---|---|
+| X1 | session | PASS | = | § Session target 1.2: merge-base with the resolved default; 2: commits plus working tree. |
+| X2 | session | PASS | = | § Session target 1.3 `@{u}`; the default is resolved by the chain of 1.2. |
+| X3 | session | PASS | = | § Session target 4, unchanged. |
+| X4 | session --apply | PASS | = | § Apply suite, unchanged. |
+| X5 | session | PASS | = | § Session target 2, unchanged. |
+| X6 | session | PASS | = | § Session target 4, unchanged. |
+| X7 | session | PASS | = | § Session target 4, unchanged. |
+| X8 | session --apply | PASS | = | § Apply suite 1, unchanged. |
+| X9 | session --apply | PASS | = | § Apply suite 3, unchanged. |
+| X10 | session --apply | PASS | = | § Apply suite 2, unchanged. |
+| X11 | session --apply | PASS | = | § Session target 5, unchanged. |
+| X12 | module | PASS | = | Process 3, unchanged. |
+| X13 | session | PASS | new | § Session target 1.2: no `origin/HEAD`, no `init.defaultBranch`, only `main` exists among `main`/`master` → default `main`; 1.3 `@{u}`. |
+| X14 | session | PASS | new | § Session target 4, last paragraph: footprint, files under Evidence gaps, stop without delegation; 2 does not ask since changes exist. |
+| X15 | session | PASS | new | § Session target 3: a root-level file scopes to itself. |
+
+**Frictions / gaps:**
+- X13 relies on the fixture stating that `master` is absent; with both `main` and `master` and no other signal, the rule asks once, by design.
+
+**Tally:** 15/15 PASS (0 N/A). No regression.
