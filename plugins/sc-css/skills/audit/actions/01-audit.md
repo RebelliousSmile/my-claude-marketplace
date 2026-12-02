@@ -2,7 +2,7 @@
 
 ## Rôle
 
-Analyser les fichiers CSS du projet sur les 5 dimensions et produire un rapport structuré.
+Analyser les fichiers CSS du projet sur les 6 dimensions et produire un rapport structuré.
 
 ## Procédure
 
@@ -18,8 +18,8 @@ Analyser les fichiers CSS du projet sur les 5 dimensions et produire un rapport 
 ### 02 — Code mort
 
 1. Collecter tous les sélecteurs CSS.
-2. Cross-référencer contre les classes/IDs des **sources scannées** : `**/*.html`, `**/*.php`, `**/*.jsx/tsx`, `**/*.vue` (selon le projet).
-3. **Ne jamais émettre le verdict `mort` / `unused`.** Un scan statique ne voit pas les classes composées à l'exécution (concaténation, interpolation), le contenu stocké (CMS, base de données) ni les noms calculés au runtime. Émettre au plus `info: non-référencé-dans-les-sources-scannées`, en **listant dans le finding le glob effectivement scanné** — la décision de retrait exige une preuve que l'audit read-only n'a pas.
+2. Cross-référencer contre les classes/IDs des **sources scannées** : `**/*.html`, `**/*.php`, `**/*.js`, `**/*.ts`, `**/*.jsx`, `**/*.tsx`, `**/*.vue` (selon le projet).
+3. **Ne jamais émettre le verdict `mort` / `unused`.** Un scan statique ne voit pas les classes composées à l'exécution (concaténation, interpolation), le contenu stocké (CMS, base de données) ni les noms calculés au runtime. Émettre au plus `info: non-référencé-dans-les-sources-scannées`, en **listant dans le finding le glob effectivement scanné** — la décision de retrait exige une preuve que l'audit statique n'a pas.
 4. **Exclure** tout fragment de classe apparaissant dans une concaténation / interpolation (`'grad--g' + n`, `` `card-${x}` ``) : il est *composé*, quel que soit le langage — le rapprocher d'un sélecteur littéral et le déclarer non-référencé est un faux positif.
 5. **Précondition déclarée** : ce scan n'est fiable que si la surface de classes est entièrement littérale dans les sources scannées. Le constater et le déclarer dans le rapport ; ne pas le supposer.
 6. `@keyframes` déclarées mais jamais référencées par `animation-name` dans les sources scannées → `info`.
@@ -58,3 +58,19 @@ Analyser les fichiers CSS du projet sur les 5 dimensions et produire un rapport 
 3. Container queries : media queries qui testent la largeur viewport pour des composants réutilisés dans des contextes variables → candidats `@container`.
 4. Nesting natif : blocs `.parent { ... } .parent .child { ... }` → `@nest` ou nesting CSS natif (si PostCSS).
 5. Marquer `info` pour chaque opportunité — haut effort mais gain de maintenabilité.
+
+### 06 — Duplication
+
+1. **Contexte** d'une règle = sa chaîne complète de `@media`, `@supports`, `@layer`, `@container` et d'imbrication. Deux règles de contextes différents ne font **jamais** un doublon, même au sélecteur identique.
+2. Candidats, dans un même contexte :
+   - même sélecteur répété (`.card { … }` … `.card { … }`) ;
+   - blocs de déclarations identiques sous des sélecteurs différents (fusionnables en liste de sélecteurs) ;
+   - propriété répétée dans une même règle.
+3. **Fallback, jamais signalé** : même propriété dont la valeur suivante utilise une fonctionnalité que la précédente évite (`var()`, fonction de couleur moderne, unité récente, `@supports` implicite). C'est une dégradation voulue, pas un doublon.
+4. **Sévérité — jamais `error`** :
+   - Une fusion déplace des déclarations : celles de la règle absorbée prennent la position de la règle qui reste. Une **règle intermédiaire** est une règle placée entre les deux blocs, dans un contexte qui peut s'appliquer en même temps.
+   - Un sens de fusion (vers le premier bloc ou vers le second) ne déplace aucune propriété déclarée par une règle intermédiaire → `warning` (fusion sûre pour la cascade), en **nommant ce sens**, donc la règle conservée. Toute règle placée entre les deux compte, que son sélecteur puisse ou non viser le même élément : l'audit ne voit pas le markup.
+   - Aucun sens sûr → `info`, en **citant la règle intermédiaire** (`file:line`) et la propriété qu'elle déclare : la fusion pourrait changer le rendu d'un élément ciblé par les deux.
+   - Propriété répétée dans une même règle : aucune règle intermédiaire ; la déclaration écrasée se retire → `warning`.
+5. Chaque finding cite **les deux emplacements** (`file:line`) et le **gain en lignes**, compté dans la mise en forme de la feuille (lignes supprimées moins lignes ajoutées).
+6. Le rapport déclare la dimension évaluée, même sans finding, avec les exclusions appliquées (contextes différents, fallbacks).

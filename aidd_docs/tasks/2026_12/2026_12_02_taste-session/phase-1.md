@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Contrat de délégation et garde, `aidd-dev:07-refactor` devient une route connue
@@ -29,7 +29,7 @@ status: pending
 | Happy path | Contrat, garde et fixture à jour, `pnpm test` | Vert | cli |
 | Edge case | Copie de fixture avec `aidd-dev` 2.5.0 et minimum 2.6.0, garde lancée dessus | Version trop basse signalée | cli |
 | Edge case | Copie de fixture sans `07-refactor`, garde lancée dessus | `contract missing canonical skill aidd-dev:07-refactor` | cli |
-| Teardown | Ajout provisoire retiré, copies de fixture supprimées du scratchpad | `rtk git status` ne montre que les trois fichiers de la phase | cli |
+| Teardown | Ajout provisoire retiré, copies de fixture supprimées du scratchpad | `rtk git status` ne montre que les trois fichiers de la phase et le dossier du plan | cli |
 
 ## Tasks to do
 

@@ -1,6 +1,9 @@
 [
   {"prompt":"audit the specificity and cascade conflicts in these stylesheets","expect_action":"specificity"},
   {"prompt":"find problematic important rules and overly deep selectors","expect_action":"specificity"},
+  {"prompt":"trouve les sélecteurs répétés dans ces feuilles de style","expect_action":"duplication"},
+  {"prompt":"liste les règles CSS à fusionner","expect_action":"duplication"},
+  {"prompt":"which of these duplicated selectors win the cascade over the others","expect_action":"specificity"},
   {"prompt":"render this design component in CSS","expect_action":null},
   {"prompt":"teach me how :where works","expect_action":null}
 ]

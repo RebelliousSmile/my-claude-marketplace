@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sc-css",
-  "version": "0.7.2",
-  "description": "CSS ecosystem skills for auditing, modernization, and multi-target delivery of deterministic static artifacts with bounded composite ownership.",
+  "version": "0.8.1",
+  "description": "CSS ecosystem skills for auditing, modernization, safe duplicate consolidation, and multi-target delivery of deterministic static artifacts with bounded composite ownership.",
   "author": {
     "name": "François-Xavier Guillois"
   }

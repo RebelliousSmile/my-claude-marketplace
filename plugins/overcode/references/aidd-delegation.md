@@ -13,6 +13,7 @@ Overcode keeps stable public entry points while delegating general analysis to t
 | `aidd-dev` | `2.4.1` | runnable project assertions | `aidd-dev:03-assert` | assertion results |
 | `aidd-dev` | `2.4.1` | correction plan from a delegated report | `aidd-dev:01-plan` | phased plan in `aidd_docs/tasks/` |
 | `aidd-dev` | `2.5.0` | relevancy of a diff against its need | `aidd-dev:05-review` | review report |
+| `aidd-dev` | `2.6.0` | behavior-preserving application of pasted findings (`cleanup`) | `aidd-dev:07-refactor` | applied changes and their no-regression check |
 
 These versions describe the contract inspected by this plugin release. Newer versions are compatible only while their catalogue still exposes the canonical skill and its expected role. The table is not a copy of every AIDD skill.
 
@@ -95,6 +96,28 @@ Return one receipt per invocation. A failed or unscannable applicable input redu
 | Diff with its stated need | `aidd-dev:05-review`, axis `relevancy` |
 | Completed feature or work with an agreed reference | `aidd-refine:02-challenge` |
 | Target kind cannot be determined | Ask once for repository/module, diff, or completed work; do not delegate silently |
+
+#### Target `session`
+
+Every touched file family takes its route; the routes add up instead of choosing one.
+
+| Touched family | Evidence route |
+|---|---|
+| Code or tests | `aidd-dev:04-audit`, pillar `code-quality`, scope = touched folders with touched test folders named explicitly |
+| CSS | `sc-css:audit`, dimension 06 `duplication` at least (complement, outside the AIDD baseline) |
+| JavaScript/TypeScript or PHP | `sc-js:improve` or `sc-php:improve`, action `analyze` (complement) |
+
+A missing complement is an evidence gap and the session goes on; a missing AIDD skill follows the failure contract.
+
+#### Suite `--apply`
+
+| Candidate | Route |
+|---|---|
+| `Merge` or `Simplify` without behavior loss, code or tests | `aidd-dev:07-refactor`, action `cleanup`, fed pasted findings; `consent: required` until consent names it |
+| `Merge` or `Simplify` without behavior loss, CSS | `sc-css:improve`, capability `consolidate`; same consent rule, plus its own plan validation |
+| `Remove` of a capability | Never applied; reported. `--plan` without `--apply` passes it to `aidd-dev:01-plan` |
+
+Consent follows the legacy-flags rule below: it is never inherited.
 
 The delegate owns its findings and persisted report. Taste owns the later product-purpose, footprint, loss, and `Add minimally | Retain | Simplify | Merge | Remove` verdict. It must not rescore the delegate.
 

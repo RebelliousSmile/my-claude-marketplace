@@ -6,6 +6,12 @@ Plugin principal, installé globalement (`recommended`). Il ne cible pas une sta
 
 Les audits chargent les **pivots** déposés par les plugins de stack et par `overcode:service` sous `.claude/rules/07-quality/`. Sans pivot, un schéma générique s'applique — et la sortie rend une **quittance** qui sépare quatre états, une ligne par stack : chargé, aucun fournisseur, fournisseur non installé ici, réceptacle sans règle. Détail dans [`docs/concepts.md`](docs/concepts.md).
 
+## Installation
+
+```
+/plugin install overcode@my-marketplace
+```
+
 ## Documentation
 
 | Page | Contenu |
@@ -23,7 +29,7 @@ Le processus de chaque skill vit dans son `SKILL.md` et ses `actions/`.
 | `alias` | `/overcode:alias <nom>` | Enchaîne des workflows en une commande — huit chaînes pré-écrites, dont une rétrospective de méthode et de consommation de tokens |
 | `harvest` | `/overcode:harvest [all\|tracker\|normative\|cleanup\|freshness\|review]` | Maintenance complète par défaut, ou pilier ciblé avec ses seuls prérequis |
 | `reconcile-normative` | `/overcode:reconcile-normative` | Cohérence du normatif entre archives, mémoire et règles actives |
-| `taste` | `/overcode:taste [cible]` | Vérifie la fraîcheur documentaire ou juge la sobriété d'une cible : ajouter le minimum, conserver, simplifier, fusionner ou retirer avec preuves AIDD et empreinte complète |
+| `taste` | `/overcode:taste [cible]` | Vérifie la fraîcheur documentaire ou juge la sobriété d'une cible : ajouter le minimum, conserver, simplifier, fusionner ou retirer avec preuves AIDD et empreinte complète. En fin de séance (`session`), relit ce qui a changé depuis la base ; `--apply` délègue les fusions sans perte de comportement, avec accord nommé et contrôle du nombre de tests |
 | `foresee` | `/overcode:foresee <cible>` | Route les analyses vers AIDD, synthétise jusqu'à trois scénarios de résilience et conserve l'horizon d'abandon, d'isolation et de migration des dépendances |
 | `behave` | `/overcode:behave <action>` | Harness de tests comportementaux pour **prompts** — scaffold, run jugé, régression, review |
 | `control` | `/overcode:control <action>` | Commentateur en lecture seule à lancer dans un second terminal pendant une longue tâche : une sonde interroge le dépôt toutes les 10 s, remonte les changements par lots et chaque lot est commenté (`watch`, `recap`, `stop`). **Ne se déclenche jamais seule.** |

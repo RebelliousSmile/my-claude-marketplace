@@ -23,6 +23,12 @@ For each candidate, trace the bounded feature through all directly attributable:
 
 Use repository search to follow a named candidate and its references. Do not build a generic language detector or rescan code-quality concerns already owned by AIDD. Report unknown portions instead of estimating them as zero.
 
+## Session footprint
+
+For target `session`, the bounded target is the diff since the base plus the working tree, read in the direct parent folders of the changed files; a changed file at the repository root is read alone. A pre-existing file enters only through a duplicate a delegate finds within that scope.
+
+An **apply candidate** is a `Merge` or `Simplify` that keeps every behavior, reduces volume, and has an owner able to apply it: `aidd-dev:07-refactor` `cleanup` for code or tests, `sc-css:improve` `consolidate` for CSS. A finding that may change behavior, or does not reduce volume, is reported only. `Remove` is never an apply candidate.
+
 ## Verdicts
 
 | Verdict | Use when |
