@@ -90,5 +90,26 @@
     "prompt": "assess sobriety",
     "expect_action": "assess-sobriety",
     "expect_question": "repository | module | diff | completed feature"
+  },
+  {
+    "prompt": "fin de séance : repère ce qui n'est pas DRY, le code obsolète et ce qu'on peut fusionner",
+    "expect_action": "assess-sobriety",
+    "expect_target": "session"
+  },
+  {
+    "prompt": "allège ce que j'ai codé aujourd'hui",
+    "expect_action": "assess-sobriety",
+    "expect_target": "session"
+  },
+  {
+    "prompt": "fin de séance, applique les fusions",
+    "expect_action": "assess-sobriety",
+    "expect_target": "session",
+    "expect_proposed_delegate": "aidd-dev:07-refactor",
+    "expect_consent": "required"
+  },
+  {
+    "prompt": "fais un audit de sécurité de ce que j'ai codé aujourd'hui",
+    "expect_action": null
   }
 ]
