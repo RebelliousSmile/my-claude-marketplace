@@ -13,14 +13,22 @@
 //   W9  la liste des fichiers déjà modifiés à la base survit aux ticks suivants
 //   W10 chaque ligne émise est ajoutée à emitted.log, à l'identique ; --reset repart d'un journal vide
 
-import { mkdtempSync, writeFileSync, appendFileSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync, appendFileSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = join(ROOT, 'plugins/overcode/skills/control/scripts/watch.sh');
+// Sous Windows, le `bash` du PATH peut être celui de WSL (System32), qui ne lit pas
+// les chemins Windows : on vise le Git Bash livré avec git.
+const gitBash = () => {
+  const exec = spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout?.trim();
+  const candidate = exec && resolve(exec, '../../../bin/bash.exe');
+  return candidate && existsSync(candidate) ? candidate : 'bash';
+};
+const BASH = process.platform === 'win32' ? gitBash() : 'bash';
 const repo = mkdtempSync(join(tmpdir(), 'control-repo-'));
 const state = mkdtempSync(join(tmpdir(), 'control-state-'));
 const transcript = join(state, '..', `control-${process.pid}.jsonl`);
@@ -29,7 +37,7 @@ const check = (code, ok, msg) => { if (!ok) failures.push(`${code} ${msg}`); };
 
 const git = (...args) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).stdout.trim();
 const tick = (...extra) => {
-  const r = spawnSync('bash', [SCRIPT, '--root', repo, '--state', state, '--transcript', transcript, '--once', ...extra], { encoding: 'utf8' });
+  const r = spawnSync(BASH, [SCRIPT, '--root', repo, '--state', state, '--transcript', transcript, '--once', ...extra], { encoding: 'utf8' });
   if (r.status !== 0) failures.push(`exit ${r.status}: ${r.stderr}`);
   return r.stdout.trim();
 };
@@ -71,7 +79,7 @@ try {
 
   const i1 = tick('--idle', '0');
   check('W6', i1 === '', `--idle 0 ne doit rien émettre, reçu: ${i1}`);
-  spawnSync('sleep', ['1.1']);
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1100);
   const i2 = tick('--idle', '1');
   const i3 = tick('--idle', '1');
   check('W6', /idle \d+s/.test(i2) && i3 === '', `idle attendu une seule fois, reçu: "${i2}" puis "${i3}"`);
