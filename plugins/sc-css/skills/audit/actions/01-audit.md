@@ -18,8 +18,8 @@ Analyser les fichiers CSS du projet sur les 6 dimensions et produire un rapport 
 ### 02 — Code mort
 
 1. Collecter tous les sélecteurs CSS.
-2. Cross-référencer contre les classes/IDs des **sources scannées** : `**/*.html`, `**/*.php`, `**/*.jsx/tsx`, `**/*.vue` (selon le projet).
-3. **Ne jamais émettre le verdict `mort` / `unused`.** Un scan statique ne voit pas les classes composées à l'exécution (concaténation, interpolation), le contenu stocké (CMS, base de données) ni les noms calculés au runtime. Émettre au plus `info: non-référencé-dans-les-sources-scannées`, en **listant dans le finding le glob effectivement scanné** — la décision de retrait exige une preuve que l'audit read-only n'a pas.
+2. Cross-référencer contre les classes/IDs des **sources scannées** : `**/*.html`, `**/*.php`, `**/*.js`, `**/*.ts`, `**/*.jsx`, `**/*.tsx`, `**/*.vue` (selon le projet).
+3. **Ne jamais émettre le verdict `mort` / `unused`.** Un scan statique ne voit pas les classes composées à l'exécution (concaténation, interpolation), le contenu stocké (CMS, base de données) ni les noms calculés au runtime. Émettre au plus `info: non-référencé-dans-les-sources-scannées`, en **listant dans le finding le glob effectivement scanné** — la décision de retrait exige une preuve que l'audit statique n'a pas.
 4. **Exclure** tout fragment de classe apparaissant dans une concaténation / interpolation (`'grad--g' + n`, `` `card-${x}` ``) : il est *composé*, quel que soit le langage — le rapprocher d'un sélecteur littéral et le déclarer non-référencé est un faux positif.
 5. **Précondition déclarée** : ce scan n'est fiable que si la surface de classes est entièrement littérale dans les sources scannées. Le constater et le déclarer dans le rapport ; ne pas le supposer.
 6. `@keyframes` déclarées mais jamais référencées par `animation-name` dans les sources scannées → `info`.

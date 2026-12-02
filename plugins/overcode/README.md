@@ -6,6 +6,12 @@ Plugin principal, installé globalement (`recommended`). Il ne cible pas une sta
 
 Les audits chargent les **pivots** déposés par les plugins de stack et par `overcode:service` sous `.claude/rules/07-quality/`. Sans pivot, un schéma générique s'applique — et la sortie rend une **quittance** qui sépare quatre états, une ligne par stack : chargé, aucun fournisseur, fournisseur non installé ici, réceptacle sans règle. Détail dans [`docs/concepts.md`](docs/concepts.md).
 
+## Installation
+
+```
+/plugin install overcode@my-marketplace
+```
+
 ## Documentation
 
 | Page | Contenu |
