@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 
 # Instruction: sc-css, dimension `duplication` dans `audit` et capacité `consolidate` dans `improve` (0.8.0)
