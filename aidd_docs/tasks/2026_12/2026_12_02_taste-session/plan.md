@@ -1,6 +1,6 @@
 ---
 objective: "En fin de séance de code, `taste` repère sur ce qui a changé depuis la base les passages non DRY, le code obsolète et les fusions possibles (code, tests, CSS), rend un verdict chiffré, puis, avec accord, fait appliquer les seules réductions sans perte de comportement par `aidd-dev:07-refactor` et `sc-*:improve`."
-status: pending
+status: in-progress
 ---
 
 # Plan: taste, cible `session` et suite `--apply`
@@ -37,7 +37,7 @@ Source: conversation du 2026-12-02 ; lecture de `taste` (SKILL.md 5.5.0, `03-ass
 | Annoncer une fourchette chiffrée dérivée de l'unité coûteuse avant de lancer un plan (mémoire). | Unité coûteuse : les jugements `behave` (une passe rouge, une passe verte) et la relecture des fichiers. Phase 1 : 3 fichiers, 0 jugement, 20 à 30 min. Phase 2 : 13 fichiers, 14 jugements, 1 h à 1 h 30. Phase 3 : 11 fichiers, 36 jugements (dont 12 de non-régression `sobriety`), 1 h 45 à 2 h 30. Total : 27 fichiers, 50 jugements, 3 h à 4 h 30. Si une passe `behave` dépasse 45 minutes, s'arrêter et rapporter les scénarios déjà jugés. |
 | Travailler dans `plugins/`, jamais dans le cache ; un bump ne met pas à jour le cache installé (CLAUDE.md global). | Les vérifications après bump mesurent l'ancien contenu tant que le plugin n'est pas réinstallé. |
 | SemVer dans les deux manifestes et le catalogue, CHANGELOG à chaque bump, README existant seulement (`CONTRIBUTING.md`, mémoire). | Phases 2 et 3 bumpent un plugin chacune. |
-| Pas de commit ni de push sans demande (CLAUDE.md). | Chaque phase se termine par une demande de commit. |
+| Pas de commit ni de push sans demande (CLAUDE.md). | Chaque phase se termine par une demande de commit. `bump-plugin` committe le CHANGELOG avec le bump et pousse : on ne le lance qu'après le commit de feature accordé, et le push seulement s'il est autorisé. |
 
 ## Decisions
 
@@ -45,7 +45,7 @@ Source: conversation du 2026-12-02 ; lecture de `taste` (SKILL.md 5.5.0, `03-ass
 | -------- | --- |
 | Pas de skill `diet` : `session` est une nouvelle **cible** de `assess-sobriety`, pas une nouvelle action. | Les verdicts `Merge`, `Simplify`, `Remove`, l'empreinte complète et le chiffrage net existent déjà dans `sobriety-signals.md`. Une action ou une skill à part les recopierait. |
 | La détection reste déléguée : code et tests à `aidd-dev:04-audit` `code-quality`, CSS à `sc-css:audit`, idiomes JS/PHP à `sc-js:improve` / `sc-php:improve` `analyze`. | `taste` interdit « a local code-quality checklist, regex detector, or per-language catalogue » (`03-assess-sobriety.md:55`) et le contrat interdit de faire revivre un détecteur local (`aidd-delegation.md:47`). |
-| Les tests passent par la même route que le code (`code-quality`, dont la couche DRY couvre les fichiers de test du périmètre). Pas de lens de duplication propre aux tests dans ce plan. | `aidd-dev:06-test` ne fait qu'ajouter des tests et `04-audit` `tests` ne cherche pas la duplication. On n'ajoute un lens dédié que si `cleanup` rate en pratique les doublons de tests. |
+| Les tests passent par la même route que le code : `code-quality` avec les dossiers de test touchés nommés explicitement dans le scope, puisque rien dans `04-audit` 2.10.0 ne garantit qu'il les inclut d'office. Un dossier de test touché absent de la portée lue rapportée par l'audit est une lacune de preuve. Pas de lens de duplication propre aux tests dans ce plan. | `aidd-dev:06-test` ne fait qu'ajouter des tests et `04-audit` `tests` ne cherche pas la duplication. On n'ajoute un lens dédié que si `cleanup` rate en pratique les doublons de tests. |
 | Avant de transmettre des tests à `refactor`, `taste` relève l'inventaire des cas (liste du runner) et la couverture si un outil est configuré ; après, il les compare. Un nombre de cas ou une couverture en baisse arrête la suite et est rapporté, sans retour arrière automatique. | `refactor` se vérifie en relançant les tests : quand il modifie les tests, il se vérifie sur ce qu'il vient de changer. Un retour arrière automatique serait une écriture destructive non demandée. |
 | `--apply` ne transmet que les `Merge` et `Simplify` sans perte de comportement. Les `Remove` d'une capacité restent rapportés, ou partent vers `aidd-dev:01-plan` avec `--plan`. | Le contrat `cleanup` exige « public inputs and outputs are identical to pre-change » ; supprimer une capacité perd un comportement. |
 | Transmission à `refactor` par findings collés, pas par chemin de rapport. | `07-refactor` attend un rapport sous `aidd_docs/tasks/audits/`, alors que `04-audit` 2.10.0 écrit dans `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_audit/`. Les findings collés sont l'autre entrée prévue par `refactor` et ne dépendent pas de ce décalage amont. |

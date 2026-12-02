@@ -77,7 +77,7 @@ status: pending
 2. Base, dans cet ordre : `--base` ; merge-base avec la branche par défaut si la branche courante n'est pas elle ; `@{u}` si elle l'est ; plus l'arbre de travail (suivi et non suivi hors ignorés). Sans base ou sans changement : une question, aucune délégation.
 3. Périmètre : les dossiers parents directs des fichiers touchés. Les doublons hors de ces dossiers sont déclarés en lacune de preuve, avec la portée qui les couvrirait.
 4. Routage par famille, cumulable (exception déclarée à « choose exactly one evidence route », réservée à `session`) :
-   - code ou test → `aidd-dev:04-audit` `code-quality` sur le périmètre ;
+   - code ou test → `aidd-dev:04-audit` `code-quality` sur le périmètre, les dossiers de test touchés nommés explicitement dans le scope ; un dossier de test touché absent de la portée lue que rapporte l'audit est déclaré en lacune de preuve, pas en « aucun doublon » ;
    - CSS → `sc-css:audit`, au moins la dimension 06 ;
    - JS/TS → `sc-js:improve` `analyze` ; PHP → `sc-php:improve` `analyze` ;
    - `sc-*` absent : lacune de preuve, la séance continue ; AIDD absent : contrat d'échec existant.
@@ -111,10 +111,10 @@ status: pending
 > overcode 6.3.0 publiable, deux suites vertes consignées.
 
 1. Rejouer `session-scenarios.md` (12/12 attendu) et `sobriety-scenarios.md` S1 à S12 (12/12 attendu) ; consigner les deux runs datés.
-2. `rtk pnpm test` vert.
-3. `overcode:alias bump-plugin` : overcode 6.2.3 → 6.3.0, taste 5.5.0 → 5.6.0.
-4. CHANGELOG 6.3.0 en français ; README l. 26, existant seulement.
-5. Demander le commit de fin de phase et rappeler que le cache installé garde l'ancienne version tant que le plugin n'est pas réinstallé.
+2. Frontmatter `version` de taste 5.5.0 → 5.6.0, à la main ; README l. 26, existant seulement.
+3. `rtk pnpm test` vert, puis demander le commit de feature (skill, évals, garde, README).
+4. Commit accordé : CHANGELOG 6.3.0 en français, qui couvre aussi la route `07-refactor` du contrat ajoutée en phase 1, puis `overcode:alias bump-plugin` overcode 6.2.3 → 6.3.0 (Codex `6.3.0+codex.<horodatage>`). Son commit porte le CHANGELOG ; push seulement s'il est autorisé.
+5. Rappeler que le cache installé garde l'ancienne version tant que le plugin n'est pas réinstallé.
 
 ## Test acceptance criteria
 
@@ -125,4 +125,4 @@ status: pending
 | 3 | La base suit l'ordre prévu, y compris sur `main` ; chaque famille touchée a sa route ; un `sc-*` absent ne bloque pas. |
 | 4 | Aucune écriture sans accord nommé ; aucun `Remove` de capacité appliqué ; baisse du nombre de cas → arrêt sans revert ; `refactor` reçoit des findings collés. |
 | 5 | La garde exige les nouveaux jetons ; les prompts de `scenarios.json` routent comme attendu. |
-| 6 | 12/12 sur `session` et 12/12 sur `sobriety` consignés ; `pnpm test` vert ; versions cohérentes ; commit demandé. |
+| 6 | 12/12 sur `session` et 12/12 sur `sobriety` consignés ; `pnpm test` vert ; commit de feature demandé avant le bump ; versions cohérentes (catalogue et manifeste 6.3.0, Codex suffixé, taste 5.6.0) ; CHANGELOG dans le commit de bump ; aucun push sans autorisation. |

@@ -17,7 +17,7 @@ status: pending
         ├── .claude-plugin/
         │   └── plugin.json                       ✏️ 0.8.0
         ├── .codex-plugin/
-        │   └── plugin.json                       ✏️ 0.8.0
+        │   └── plugin.json                       ✏️ 0.8.0+codex.<horodatage>
         ├── CHANGELOG.md                          ✏️ entrée 0.8.0
         ├── README.md                             ✏️ lignes audit et improve (l. 12-13)
         └── skills/
@@ -101,10 +101,9 @@ status: pending
 > sc-css 0.8.0 publiable, suite verte consignée.
 
 1. Rejouer `consolidate-scenarios.md` : 7/7 attendu, run daté consigné. Un échec se corrige dans la skill, pas dans le scénario, sauf erreur prouvée du scénario, consignée.
-2. `overcode:alias bump-plugin` : sc-css 0.7.2 → 0.8.0, skills `audit` et `improve` 0.5.0 → 0.6.0.
-3. CHANGELOG 0.8.0 en français ; README l. 12-13, existant seulement.
-4. `rtk pnpm test` vert.
-5. Demander le commit de fin de phase.
+2. Frontmatter `version` des skills `audit` et `improve` : 0.5.0 → 0.6.0, à la main (`bump-plugin` ne les touche pas). README l. 12-13, existant seulement.
+3. `rtk pnpm test` vert, puis demander le commit de feature (skills, évals, README).
+4. Commit accordé : CHANGELOG 0.8.0 en français, puis `overcode:alias bump-plugin` sc-css 0.7.2 → 0.8.0 (Codex `0.8.0+codex.<horodatage>`). Son commit porte le CHANGELOG ; le push n'a lieu que si l'utilisateur l'a autorisé.
 
 ## Test acceptance criteria
 
@@ -115,4 +114,4 @@ status: pending
 | 3 | La dimension 06 ne produit jamais `error`, ignore les fallbacks et les contextes différents, et cite la règle intermédiaire quand elle rétrograde en `info`. |
 | 4 | `consolidate` ne fusionne que des `warning` revérifiés, ne supprime pas sur la seule base de l'audit, et n'écrit rien sans « oui ». |
 | 5 | Les deux `scenarios.json` routent les prompts positifs et négatifs comme attendu. |
-| 6 | 7/7 consigné ; versions cohérentes dans les deux manifestes, le catalogue et les deux SKILL.md ; `pnpm test` vert ; commit demandé. |
+| 6 | 7/7 consigné ; `pnpm test` vert ; commit de feature demandé avant le bump ; versions cohérentes (manifeste Claude et catalogue 0.8.0, Codex `0.8.0+codex.…`, deux SKILL.md 0.6.0) ; CHANGELOG dans le commit de bump ; aucun push sans autorisation. |
