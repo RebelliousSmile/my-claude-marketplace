@@ -48,7 +48,7 @@ Introduire `:is()`, `:where()`, `:has()`, nesting natif, container queries — e
 
 ### consolidate
 Fusionner les règles dupliquées et retirer le CSS mort prouvé, sans changer le rendu.
-- **Fusion** : seulement les findings `warning` de la dimension 06 `duplication` (rapport `audit` ou, à défaut, procédure `audit/actions/01-audit.md` § 06 appliquée à la cible). Avant de planifier, **relire sur l'état courant de la feuille** la condition de cascade : aucune règle intermédiaire ne déclare une propriété déplacée. Condition fausse, ou finding `info` → aucune fusion ; le dire en citant la règle intermédiaire et la propriété.
+- **Fusion** : seulement les findings `warning` de la dimension 06 `duplication` (rapport `audit` ou, à défaut, procédure `audit/actions/01-audit.md` § 06 appliquée à la cible). Avant de planifier, **relire sur l'état courant de la feuille** la condition de cascade : dans le sens de fusion retenu, aucune règle intermédiaire ne déclare une propriété déplacée. Condition fausse, ou finding `info` → aucune fusion ; le dire en citant la règle intermédiaire et la propriété.
 - **Suppression** : un sélecteur non référencé ne se retire que si la surface de classes est **relevée littéralement** sur la portée (aucune classe composée, stockée ou ajoutée à l'exécution dans les sources scannées, scripts compris) **ou** si l'utilisateur confirme explicitement ce sélecteur. Un fragment composé (`'legacy-' + kind`) qui peut produire le nom suffit à bloquer : le nommer et demander la confirmation. Un finding `dead-code` d'`audit` n'est jamais une preuve de suppression.
 - Ne change pas le rendu ; ne réordonne rien d'autre que les blocs fusionnés.
 

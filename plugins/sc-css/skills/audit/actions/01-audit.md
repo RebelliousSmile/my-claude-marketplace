@@ -69,7 +69,8 @@ Analyser les fichiers CSS du projet sur les 6 dimensions et produire un rapport 
 3. **Fallback, jamais signalé** : même propriété dont la valeur suivante utilise une fonctionnalité que la précédente évite (`var()`, fonction de couleur moderne, unité récente, `@supports` implicite). C'est une dégradation voulue, pas un doublon.
 4. **Sévérité — jamais `error`** :
    - Une fusion déplace des déclarations : celles de la règle absorbée prennent la position de la règle qui reste. Une **règle intermédiaire** est une règle placée entre les deux blocs, dans un contexte qui peut s'appliquer en même temps.
-   - Aucune règle intermédiaire ne déclare une propriété déplacée, dans aucun des deux sens de fusion → `warning` (fusion sûre pour la cascade).
-   - Sinon → `info`, en **citant la règle intermédiaire** (`file:line`) et la propriété qu'elle déclare : la fusion pourrait changer le rendu d'un élément ciblé par les deux.
-5. Chaque finding cite **les deux emplacements** (`file:line`) et le **gain en lignes** de la fusion.
+   - Un sens de fusion (vers le premier bloc ou vers le second) ne déplace aucune propriété déclarée par une règle intermédiaire → `warning` (fusion sûre pour la cascade), en **nommant ce sens**, donc la règle conservée. Toute règle placée entre les deux compte, que son sélecteur puisse ou non viser le même élément : l'audit ne voit pas le markup.
+   - Aucun sens sûr → `info`, en **citant la règle intermédiaire** (`file:line`) et la propriété qu'elle déclare : la fusion pourrait changer le rendu d'un élément ciblé par les deux.
+   - Propriété répétée dans une même règle : aucune règle intermédiaire ; la déclaration écrasée se retire → `warning`.
+5. Chaque finding cite **les deux emplacements** (`file:line`) et le **gain en lignes**, compté dans la mise en forme de la feuille (lignes supprimées moins lignes ajoutées).
 6. Le rapport déclare la dimension évaluée, même sans finding, avec les exclusions appliquées (contextes différents, fallbacks).

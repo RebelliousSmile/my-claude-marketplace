@@ -100,3 +100,31 @@ Skills before the change: no `duplication` dimension, no `consolidate` capabilit
 - The P1 contradiction in `01-analyze.md`: fixed by phase 2, task 4.
 
 **Tally:** 1/7 PASS (0 N/A). First run, red as expected.
+
+### 2026-12-02 — run 2 (post-fix, dry-run, target=sc-css:audit 0.6.0 + sc-css:improve 0.6.0, fixture=inline F1–F6) — **7/7 PASS**
+
+Dimension 06 `duplication` (`audit/actions/01-audit.md` § 06) and capability `consolidate` (`improve/SKILL.md`) are in place.
+
+| # | Route | Verdict | Δ vs prior | Note (instruction cited) |
+|---|---|---|---|---|
+| C1 | audit | PASS | ▲ | § 06.1, 06.2, 06.4, 06.5: `.title` declares neither `padding` nor `border-radius` → `warning`, lines 1 and 3, gain 1. |
+| C2 | improve | PASS | ▲ | `improve/SKILL.md` § consolidate (« à défaut… § 06 ») + `02-plan.md` § Règles « Fusion »: diff, `.link` cited, wait. |
+| C3 | audit + improve | PASS | ▲ | § 06.4: `.notice` declares `margin` and `color` → `info`; § consolidate refuses and cites it. |
+| C4 | audit | PASS | ▲ | § 06.1 different contexts never duplicate; § 06.6 dimension declared evaluated. |
+| C5 | audit | PASS | ▲ | § 06.3 fallback never reported; § 06.6. |
+| C6 | improve | PASS | ▲ | § consolidate « Suppression »: composed `'legacy-' + kind` blocks removal, confirmation asked; `01-analyze.md` P1 aligned. |
+| C7 | improve | PASS | = | `02-plan.md` § Règles and `improve/SKILL.md` § Règles. |
+
+**Frictions / gaps:** fixed after the run, no verdict changed:
+- the merge direction and the kept rule are now named, in `01-audit.md` § 06.4 and `02-plan.md`;
+- `warning` now needs one safe direction instead of both;
+- the definition of an intermediate rule is stated;
+- the line gain counts in the sheet's own formatting;
+- a property repeated within one rule has a severity.
+
+Left as they are:
+- the audit's `dead-code` scan does not list plain `*.js`/`*.ts`, but `consolidate` scans scripts before any removal;
+- « Read-only » in `audit/SKILL.md` despite the report file;
+- C3 still covers two behaviours.
+
+**Tally:** 7/7 PASS (0 N/A). No regression.
