@@ -28,6 +28,10 @@ Avant de modifier une règle, relire ce que sa suite exige d'elle : une ligne d'
 
 Corollaire de rédaction : viser l'**effet préservé**, pas le geste. Un observable écrit en effet survit au changement de mécanisme ; écrit en geste, il doit être réécrit à chaque correctif — et cette réécriture ressemble à un ajustement de la mesure pour faire passer la cible.
 
+## Les clés `expect_*` d'un `scenarios.json` ne sont pas toutes vérifiées
+
+`tools/eval/coverage.mjs` ne lit qu'`expect_action` (l. 189). `expect_target`, `expect_proposed_delegate` et `expect_consent` décrivent une attente qu'aucun runner ne contrôle : les ajouter ne teste rien. Constaté le 2026-12-02 par la review de `taste session`. Un observable qui compte va dans une ligne de suite behave, ou dans un juge de routage qui lit ces clés.
+
 ## L'auteur des consignes ne juge pas son propre run à sec
 
 Constaté le 2026-11-04 sur `overcode:control` (journal des lots, L8 et L9). L'auteur des consignes les relit avec l'intention qu'il y a mise : un agent neuf, qui ne connaît que les fichiers, a trouvé L9 en échec (une ligne `idle` lue dans le journal n'était commentée par aucune instruction) là où l'auteur tenait le scénario pour couvert.
