@@ -1,6 +1,6 @@
 ---
 objective: "En fin de séance de code, `taste` repère sur ce qui a changé depuis la base les passages non DRY, le code obsolète et les fusions possibles (code, tests, CSS), rend un verdict chiffré, puis, avec accord, fait appliquer les seules réductions sans perte de comportement par `aidd-dev:07-refactor` et `sc-*:improve`."
-status: in-progress
+status: implemented
 ---
 
 # Plan: taste, cible `session` et suite `--apply`

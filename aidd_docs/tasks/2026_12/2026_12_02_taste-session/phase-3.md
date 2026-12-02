@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 
 # Instruction: taste, cible `session`, lens par stack et suite `--apply` (overcode 6.3.0)
