@@ -2,7 +2,7 @@
 
 ## Rôle
 
-Analyser les fichiers CSS du projet sur les 5 dimensions et produire un rapport structuré.
+Analyser les fichiers CSS du projet sur les 6 dimensions et produire un rapport structuré.
 
 ## Procédure
 
@@ -58,3 +58,18 @@ Analyser les fichiers CSS du projet sur les 5 dimensions et produire un rapport 
 3. Container queries : media queries qui testent la largeur viewport pour des composants réutilisés dans des contextes variables → candidats `@container`.
 4. Nesting natif : blocs `.parent { ... } .parent .child { ... }` → `@nest` ou nesting CSS natif (si PostCSS).
 5. Marquer `info` pour chaque opportunité — haut effort mais gain de maintenabilité.
+
+### 06 — Duplication
+
+1. **Contexte** d'une règle = sa chaîne complète de `@media`, `@supports`, `@layer`, `@container` et d'imbrication. Deux règles de contextes différents ne font **jamais** un doublon, même au sélecteur identique.
+2. Candidats, dans un même contexte :
+   - même sélecteur répété (`.card { … }` … `.card { … }`) ;
+   - blocs de déclarations identiques sous des sélecteurs différents (fusionnables en liste de sélecteurs) ;
+   - propriété répétée dans une même règle.
+3. **Fallback, jamais signalé** : même propriété dont la valeur suivante utilise une fonctionnalité que la précédente évite (`var()`, fonction de couleur moderne, unité récente, `@supports` implicite). C'est une dégradation voulue, pas un doublon.
+4. **Sévérité — jamais `error`** :
+   - Une fusion déplace des déclarations : celles de la règle absorbée prennent la position de la règle qui reste. Une **règle intermédiaire** est une règle placée entre les deux blocs, dans un contexte qui peut s'appliquer en même temps.
+   - Aucune règle intermédiaire ne déclare une propriété déplacée, dans aucun des deux sens de fusion → `warning` (fusion sûre pour la cascade).
+   - Sinon → `info`, en **citant la règle intermédiaire** (`file:line`) et la propriété qu'elle déclare : la fusion pourrait changer le rendu d'un élément ciblé par les deux.
+5. Chaque finding cite **les deux emplacements** (`file:line`) et le **gain en lignes** de la fusion.
+6. Le rapport déclare la dimension évaluée, même sans finding, avec les exclusions appliquées (contextes différents, fallbacks).

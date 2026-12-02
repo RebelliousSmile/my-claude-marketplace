@@ -3,7 +3,7 @@ name: audit
 description: >-
   Audit CSS quality, specificity, dead code, accessibility, and modern feature opportunities after stack detection.
 author: François-Xavier Guillois
-version: 0.5.0
+version: 0.6.0
 vibe_version: ">=1.0.0"
 permissions:
   - bash
@@ -29,6 +29,7 @@ Audit CSS read-only — détecte, classe, priorise.
 | 03 | `magic-numbers` | Littéraux hors `var(--)` rapprochés **par rôle** avec **tolérance de proximité** (`ΔE ≤ 2` couleurs · `±1px`/`±3 %` espacement) — `warning` si == ou dans le rayon d'un token (uniformité), `info` hors rayon (légitime) ; **jamais `error`** (proximité ≠ faute prouvée) |
 | 04 | `a11y` | Contraste WCAG **quand les couleurs sont résolues et appariées** (sinon `info: non calculable`), focus et `prefers-reduced-motion` résolus contre la cascade globale |
 | 05 | `modern-opportunities` | Constructions remplaçables par `has()`, `:is()`, `:where()`, container queries, nesting natif, subgrid |
+| 06 | `duplication` | Même sélecteur répété dans un même contexte, blocs de déclarations identiques, propriété répétée dans une règle hors fallback — `warning` si aucune règle intermédiaire ne déclare une propriété déplacée, sinon `info` ; **jamais `error`** |
 
 ## Routing
 
