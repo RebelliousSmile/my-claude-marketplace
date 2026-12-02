@@ -4,6 +4,28 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.8.0] - 2026-12-02
+
+### Added
+
+- Plugin `doc-pdf` (0.6.1) : moteur interprojets de documentation PDF, sans marque, avec une maquette externe qui porte toute la charte, la skill `maquette`, les commandes `compose`, `captures` et `init --maquette`, et un banc de comparaison des PDF.
+- `overcode:alias verify-prod` : vérification bornée d'une liste d'issues en production, avec inventaire des données de test, comptes jetables et seeds (`overcode` 6.1.0, 6.2.0).
+- `overcode:taste` : cible `session` pour la fin de séance et suite `--apply`, qui délègue les fusions sans perte de comportement à `aidd-dev:07-refactor` et `sc-css:improve` sur accord nommé, avec un contrôle du nombre de tests (`overcode` 6.3.0).
+- `sc-css` : dimension `duplication` dans `audit` et action `consolidate` dans `improve` (`sc-css` 0.8.0).
+- `sc-php` : PrestaShop pris en charge par `cd`, `audit` et `sniff` (`sc-php` 0.16.0).
+
+### Changed
+
+- `overcode:control` remplace la gouvernance des tests par un commentateur en lecture seule à lancer dans un second terminal (rupture interne au plugin, `overcode` 6.0.0).
+- Les pivots testing orphelins sont retirés des plugins `sc-*`.
+
+### Fixed
+
+- `overcode:control` : la sonde ignore les instantanés incomplets, ne prend aucun verrou d'index, tourne en instance unique et rattrape les lots non notifiés (`overcode` 6.2.1 à 6.2.3).
+- `overcode:taste session` : branche par défaut résolue sans `origin/HEAD`, fichiers hors famille et fichier racine (`overcode` 6.3.1).
+- `sc-css:audit` : modèle de rapport, sources JS/TS scannées et sources intactes (`sc-css` 0.8.1).
+- Outils d'éval : `control-watch` vise Git Bash sous Windows et `debrief-contract` force l'UTF-8 de Python.
+
 ## [4.7.0] - 2026-10-28
 
 ### Removed
