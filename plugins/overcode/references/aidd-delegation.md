@@ -104,7 +104,7 @@ Every touched file family takes its route; the routes add up instead of choosing
 | Touched family | Evidence route |
 |---|---|
 | Code or tests | `aidd-dev:04-audit`, pillar `code-quality`, scope = touched folders with touched test folders named explicitly |
-| CSS | `sc-css:audit` (complement, outside the AIDD baseline) |
+| CSS | `sc-css:audit`, dimension 06 `duplication` at least (complement, outside the AIDD baseline) |
 | JavaScript/TypeScript or PHP | `sc-js:improve` or `sc-php:improve`, action `analyze` (complement) |
 
 A missing complement is an evidence gap and the session goes on; a missing AIDD skill follows the failure contract.
@@ -115,7 +115,7 @@ A missing complement is an evidence gap and the session goes on; a missing AIDD 
 |---|---|
 | `Merge` or `Simplify` without behavior loss, code or tests | `aidd-dev:07-refactor`, action `cleanup`, fed pasted findings; `consent: required` until consent names it |
 | `Merge` or `Simplify` without behavior loss, CSS | `sc-css:improve`, capability `consolidate`; same consent rule, plus its own plan validation |
-| `Remove` of a capability | Never applied; reported, or passed to `aidd-dev:01-plan` with `--plan` |
+| `Remove` of a capability | Never applied; reported. `--plan` without `--apply` passes it to `aidd-dev:01-plan` |
 
 Consent follows the legacy-flags rule below: it is never inherited.
 

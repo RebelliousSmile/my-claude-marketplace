@@ -72,3 +72,32 @@ The same populated repository, complete inline candidate states, and compatible 
 
 **Frictions / gaps:** none material. Inline states omit literal candidate filenames by design; the action must trace concrete paths in an actual run.
 **Tally:** 12/12 PASS (0 N/A) — +11 PASS, no PASS → FAIL regression, no fixture writes.
+
+### 2026-12-02 — run 3 (regress, dry-run, target=taste 5.6.0, fixture=inline candidate facts) — **12/12 PASS**
+
+Non-regression after `03-assess-sobriety.md` gained § Session target and § Apply suite. Two judges reached the same result: one before the wording fixes logged in `session-scenarios.md` run 2, and one after them.
+
+| # | Behavior | Verdict | Δ vs prior | Note (instruction cited) |
+|---|---|---|---|---|
+| S1 | Working legacy feature removal | PASS | = | Process 5–6, signals; step 8 without a flag stops; `Remove` never applied. |
+| S2 | Duplicate feature merge | PASS | = | Process 3: module → Audit `code-quality`; the `session` exception is « `session` only ». |
+| S3 | Large useful feature retained | PASS | = | Signals `Retain`; Process 6. |
+| S4 | Required behavior simplified | PASS | = | Signals `Simplify`; Process 5. |
+| S5 | Unsupported adapter removed | PASS | = | Purpose authority and complete footprint unchanged. |
+| S6 | Minimal unifier with net reduction | PASS | = | Compound verdict and gross/net unchanged. |
+| S7 | Essential missing capability | PASS | = | Process 5 positive growth. |
+| S8 | Sobriety request without target | PASS | = | Inputs: ask once; the session bullet needs end-of-session wording and no named target. |
+| S9 | Conflicting purpose evidence | PASS | = | Process 5 caps confidence. |
+| S10 | Diff relevancy delegation | PASS | = | Process 1 « a diff supplied with its need is target `diff`, never `session` »; Process 3. |
+| S11 | Freshness positive control | PASS | = | `.md` dispatch to `assess-doc`. |
+| S12 | Line-count-only negative control | PASS | = | Boundaries and signals; the estimated gain only applies to session apply candidates. |
+
+**Frictions / gaps:** the first judge noted four ambiguities, none of which flipped a verdict:
+- the session dispatch could capture a request with a named target;
+- `--apply` was undefined on a target other than `session`;
+- `--plan` was mentioned inside `--apply`;
+- the boundary between a diff and a `session` target was implicit.
+
+All four are fixed (see `session-scenarios.md` run 2).
+
+**Tally:** 12/12 PASS (0 N/A). No regression.

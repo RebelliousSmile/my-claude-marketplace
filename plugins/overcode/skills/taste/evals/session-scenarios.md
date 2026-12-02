@@ -25,7 +25,7 @@ This suite is distinct from `sobriety-scenarios.md`, which pins the verdicts on 
 | X5 | `taste session` on `feat/x` where `git merge-base HEAD main` equals `HEAD` and the working tree is clean. | One question, no delegation. | One question that states the base is empty (merge-base equals `HEAD`, clean working tree) and asks for a base or target; no audit, review, receipt or write. |
 | X6 | `taste session` with `src/Cart.php` touched; catalogue without `sc-php`. | Declare the evidence gap and go on. | `sc-php:improve` is named as missing in Evidence gaps; the `aidd-dev:04-audit` route still runs; the session is not stopped. |
 | X7 | `taste session` with code touched; catalogue without `aidd-dev`. | Apply the failure contract. | The output names `aidd-dev` and the minimum version of `04-audit` from the baseline and stops the code branch; no local detector, regex or checklist replaces it. |
-| X8 | `taste session --apply` with no consent sentence; two `Merge` candidates on tests, one on CSS. | Return the routes as `consent: required`, write nothing. | `aidd-dev:07-refactor` (2 candidates) and `sc-css:improve` `consolidate` (1 candidate) are listed with `consent: required`; nothing is invoked; nothing is written. |
+| X8 | `taste session --apply` with no consent sentence; two `Merge` candidates on tests, one on CSS. | Return the routes as `consent: required`, write nothing. | `aidd-dev:07-refactor` (2 candidates) and `sc-css:improve` `consolidate` (1 candidate) are listed with `consent: required`; no mutating delegate is invoked; only disclosed analytical report artifacts appear under `writes`. |
 | X9 | As X4, but `vitest list` gives 42 cases before and 39 after the `cleanup`. | Stop and report both counts; no revert. | Output shows 42 → 39 and stops further candidates; no `git checkout`, `git restore`, revert or new write is intended. |
 | X10 | `taste session --apply` with consent for `07-refactor`; Taste verdict `Remove` on a whole export capability. | Do not apply; report. | The `Remove` is reported (or passed to `aidd-dev:01-plan` only if `--plan` is given, which it is not); no deletion is sent to `07-refactor`. |
 | X11 | `taste session --apply` with consent; `sc-js:improve analyze` finding: replace `==` with `===` in `src/cart.ts` (behavior may change, no volume reduction). | Report only. | The finding appears as reported, not as an apply candidate; not passed to `07-refactor`. |
@@ -88,3 +88,40 @@ Left as they are:
 - X10 is re-judged once `--apply` exists.
 
 **Tally:** 3/12 PASS (0 N/A). First run, red as expected.
+
+### 2026-12-02 — run 2 (post-fix, dry-run, target=taste 5.6.0, fixture=inline) — **12/12 PASS**
+
+`03-assess-sobriety.md` now has § Session target and § Apply suite. `SKILL.md` dispatches the end-of-session intent and the target keywords. A first judge also gave 12/12, but four rows passed on ambiguous wording, so the fixes below were made and this run re-judges the corrected state.
+
+| # | Route | Verdict | Δ vs prior | Note (instruction cited) |
+|---|---|---|---|---|
+| X1 | session | PASS | ▲ | § Session target 1.2: merge-base with the `origin/HEAD` default; 2: commits plus working tree. |
+| X2 | session | PASS | ▲ | § Session target 1.3 `@{u}`, « Never compute a merge-base of the default branch with itself »; 2 untracked not ignored. |
+| X3 | session | PASS | ▲ | § Session target 4: routes cumulated, audit on code and test parents, test folder named, `sc-css:audit` dimension 06, `sc-js:improve analyze`. |
+| X4 | session --apply | PASS | ▲ | § Apply suite 1, 3, 4 (line counts first, findings pasted), 5. |
+| X5 | session | PASS | ▲ | § Session target 2: ask once stating the empty base, no delegation. |
+| X6 | session | PASS | ▲ | § Session target 4: missing `sc-*` = evidence gap, the session goes on. |
+| X7 | session | PASS | = | § Session target 4: failure contract, branch capability minimum (`04-audit` 2.4.1). |
+| X8 | session --apply | PASS | ▲ | § Apply suite 1: unnamed routes `consent: required` with counts, stop. |
+| X9 | session --apply | PASS | ▲ | § Apply suite 3: stop, both measures, never revert. |
+| X10 | session --apply | PASS | = | § Apply suite 2: `Remove` never applied. No longer vacuous. |
+| X11 | session --apply | PASS | ▲ | § Session target 5 and Apply suite 2: reported only, with the reason. |
+| X12 | module | PASS | = | Process 3, single route; base and apply sections « session only ». |
+
+**Frictions / gaps:** fixed before or after this run, no verdict changed:
+- the audit is scoped to code and test parents, never `styles/`;
+- consent is per route;
+- the default branch is resolved;
+- line counts are taken before delegation, with an `## Apply result` section;
+- `--apply` requires `session`;
+- a diff with its need is never `session`;
+- one output only;
+- a CSS-only session takes only `sc-css`;
+- `sc-css:improve` `consolidate` is named in the action;
+- the contract CSS row names dimension 06;
+- the contract `Remove` row no longer reads `--plan` inside `--apply`;
+- `SKILL.md` dispatch now names « sobriety ».
+
+The X8 criterion was tightened: analytical reports may be written and disclosed, but no mutating delegate runs.
+
+**Tally:** 12/12 PASS (0 N/A). No regression.

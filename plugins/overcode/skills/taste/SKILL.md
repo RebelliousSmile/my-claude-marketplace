@@ -3,7 +3,7 @@ name: taste
 description: >-
   Assess repository-backed Markdown freshness, route narrow code checks to AIDD, or judge whether a bounded product/code target should be added minimally, retained, simplified, merged, or removed. Use for outdated docs/code, feature bloat, over-engineering, code-volume reduction, or an end-of-session pass over what just changed (DRY, obsolete code, merging tests or selectors). Do NOT use to implement findings, except behavior-preserving reductions delegated by `--apply` with named consent, or to maintain a parallel code scanner.
 author: François-Xavier Guillois
-version: 5.5.0
+version: 5.6.0
 vibe_version: ">=1.0.0"
 permissions:
   - bash
@@ -30,8 +30,9 @@ Keeps repository-backed document freshness and product/code sobriety native. Spe
 ## Default flow
 
 Dispatch on explicit intent first, then file extension (or absence of argument):
-- End of a coding session, lightening what was just written, DRY, obsolete code, merging tests or selectors → `assess-sobriety` `session`; « apply » or « merge them » adds `--apply`
-- Explicit lightness, bloat, unnecessary-feature, over-engineering, removal, merge, or code-volume intent → `assess-sobriety`; without a bounded target, ask once before any work
+- End of a coding session, lightening what was just written, DRY, obsolete code, merging tests or selectors, with no repository, module, diff or feature named → `assess-sobriety` `session`; « apply » or « merge them » adds `--apply`
+- An explicit sobriety target keyword (`repository`, `module`, `diff`, `completed-feature`, `session`) → `assess-sobriety`
+- Explicit sobriety, lightness, bloat, unnecessary-feature, over-engineering, removal, merge, or code-volume intent → `assess-sobriety`; without a bounded target, ask once before any work
 - No argument OR `.md` / `.markdown` path → `assess-doc`
 - Any code file extension (`.ts`, `.js`, `.vue`, `.php`, `.py`, etc.) → `assess-code`
 
