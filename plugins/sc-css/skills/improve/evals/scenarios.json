@@ -1,6 +1,9 @@
 [
   {"prompt":"analyze this stylesheet and prioritize safe improvements","expect_action":"analyze"},
   {"prompt":"inspect the CSS audit report and tell me what to improve first","expect_action":"analyze"},
+  {"prompt":"fusionne les règles CSS dupliquées de cette feuille","expect_action":"consolidate"},
+  {"prompt":"merge the repeated selectors in this stylesheet","expect_action":"consolidate"},
+  {"prompt":"supprime le CSS mort","expect_action":"consolidate"},
   {"prompt":"apply all CSS changes without showing a plan","expect_action":null},
   {"prompt":"explain CSS specificity without changing code","expect_action":null}
 ]
