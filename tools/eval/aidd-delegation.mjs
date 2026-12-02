@@ -19,6 +19,7 @@ const REQUIRED_SKILLS = new Set([
   'aidd-dev:03-assert',
   'aidd-dev:01-plan',
   'aidd-dev:05-review',
+  'aidd-dev:07-refactor',
 ]);
 const REMOVED = [
   'plugins/overcode/skills/foresee/references/improvement-patterns.md',
