@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [6.3.1] — 2026-12-02
+
+### Fixed
+
+- **`taste session` : branche par défaut.** Elle se résout par `origin/HEAD`, puis `init.defaultBranch`,
+  puis `main` ou `master` s'il existe en local. Une question n'est posée qu'en dernier recours.
+  Un dépôt relié par `git remote add`, donc sans `origin/HEAD`, n'oblige plus à répondre sur `main`.
+- **`taste session` : fichiers hors famille.** Markdown, JSON, YAML et configuration entrent dans
+  l'empreinte, listés en lacune de preuve. Une séance qui ne touche aucune famille routée le dit et
+  s'arrête sans délégation.
+- **`taste session` : fichier à la racine.** Un fichier modifié à la racine du dépôt ne couvre que
+  lui-même, jamais la racine entière.
+
 ## [6.3.0] — 2026-12-02
 
 ### Added
