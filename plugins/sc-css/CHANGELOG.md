@@ -1,5 +1,14 @@
 # Changelog — sc-css
 
+## [0.8.1] — 2026-12-02
+
+### Fixed
+
+- `audit` : le modèle de rapport `assets/audit-template.md` cité par le skill existe désormais (périmètre, préconditions mesurées, synthèse et findings par dimension).
+- `audit` : le scan de la dimension 02 `dead-code` couvre aussi `**/*.js` et `**/*.ts`.
+- `audit` : « read-only » remplacé par « sources intactes » : l'audit ne modifie ni CSS, ni markup, ni configuration, ni test, mais écrit son rapport.
+- README : ligne d'installation.
+
 ## [0.8.0] — 2026-12-02
 
 ### Added

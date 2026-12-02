@@ -1,6 +1,6 @@
 {
   "name": "sc-css",
-  "version": "0.8.0+codex.20261202.1",
+  "version": "0.8.1+codex.20261202150109",
   "description": "CSS ecosystem skills for auditing, modernization, safe duplicate consolidation, and multi-target delivery of deterministic static artifacts with bounded composite ownership.",
   "author": {
     "name": "François-Xavier Guillois"

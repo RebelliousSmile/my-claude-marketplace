@@ -37,7 +37,7 @@
     },
     {
       "name": "sc-css",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "source": "./plugins/sc-css",
       "description": "CSS ecosystem skills for auditing, modernization, safe duplicate consolidation, and multi-target delivery of deterministic static artifacts with bounded composite ownership.",
       "recommended": false
