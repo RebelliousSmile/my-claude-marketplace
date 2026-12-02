@@ -4,6 +4,37 @@
 
 ## [Unreleased]
 
+## [6.3.0] — 2026-12-02
+
+### Added
+
+- **`taste` : cible `session` pour la fin de séance.** `assess-sobriety session` relit ce qui a
+  changé depuis la base, dans cet ordre : `--base`, puis merge-base avec la branche par défaut, puis
+  `@{u}` sur la branche par défaut, plus l'arbre de travail. Sans changement, une question. Chaque famille
+  touchée prend sa route, et les routes s'additionnent :
+  - code et tests → `aidd-dev:04-audit` `code-quality` ;
+  - CSS → `sc-css:audit` (dimension `duplication`) ;
+  - JS/TS et PHP → `sc-*:improve` `analyze`.
+
+  Un `sc-*` absent est une lacune de preuve. La sortie liste les candidats à l'application avec leur gain estimé.
+- **`taste` : suite `--apply`.** Les `Merge` et `Simplify` sans perte de comportement sont délégués,
+  sur accord qui nomme la route :
+  - `aidd-dev:07-refactor` `cleanup` reçoit les findings collés ;
+  - `sc-css:improve` `consolidate` reçoit les findings `duplication`.
+
+  Le nombre de cas de test est relevé par le runner avant et après. S'il baisse, la suite s'arrête,
+  sans retour arrière. Un `Remove` n'est jamais appliqué. La sortie donne le net réel par fichier à
+  côté du net estimé.
+- **Contrat de délégation AIDD** : route `aidd-dev:07-refactor`, matrices « Target `session` » et
+  « Suite `--apply` ».
+- Suite behave `taste/evals/session-scenarios.md` (X1 à X12).
+
+### Changed
+
+- **`taste`** 5.6.0 : l'intention « fin de séance, DRY, code obsolète, fusion de tests ou de
+  sélecteurs » route vers `assess-sobriety` `session`. La garde `aidd-delegation.mjs` exige les
+  nouvelles routes de `03-assess-sobriety.md`.
+
 ## [6.2.3] — 2026-11-26
 
 ### Fixed
