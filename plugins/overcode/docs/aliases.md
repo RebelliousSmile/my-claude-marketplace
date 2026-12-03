@@ -14,7 +14,7 @@ Le nom peut aussi être formulé en langage naturel : « clôture la tâche » a
 
 | Alias | Ce qu'il enchaîne | Entrée |
 |---|---|---|
-| [`rechallenge`](#rechallenge) | plan → challenge, en boucle jusqu'à zéro objection | la tâche en cours |
+| [`ground`](#ground) | issue → plan → challenge contre l'issue et le code, jusqu'au premier tour sans deal-breaker (5 tours au plus) | `#N`, sinon la tâche en cours |
 | [`endtask`](#endtask) | commit → plan implémenté → learn → merge → changelog → tags → issue → nettoyage du worktree → proposition de contexte neuf | la branche courante |
 | [`bump-plugin`](#bump-plugin) | bump de version → commit → push marketplace | nom du plugin + version ou type de bump |
 | [`previously`](#previously) | backlog optionnel → reprise de contexte documentaire (conversations, `aidd_docs/`, git) | profondeur optionnelle, `--backlog <fichier.md>`, puis `--milestone`/`--ml <titre>` et `--exclude-milestone`/`--em <titre>` (plusieurs possibles) |
@@ -22,18 +22,33 @@ Le nom peut aussi être formulé en langage naturel : « clôture la tâche » a
 | [`mirror`](#mirror) | image deux navigateurs → diff → corrections via le contrat agent `design/agents/copycat.md` | une image |
 | [`debrief`](#debrief) | transcripts + télémétrie AIDD optionnelle → méthode, qualité des skills et tokens | profondeur optionnelle, `--scope`, `--focus`, `--skill`, `--save <fichier.md>` |
 | [`verify-prod`](#verify-prod) | recettes du projet → goal borné → vérification au navigateur → nettoyage → rapport | numéros d'issues, `--base-url`, `--allow-write <#issue>`, `--recipes <fichier>` |
+| [`delve`](#delve) | sujet ou issue → spec brouillon → zones d'ombre → tours avec l'utilisateur → issue contrat, écrite après accord | un sujet en conversation ou `#N` |
 
 ---
 
-## `rechallenge`
+## `ground`
 
-`/aidd-dev:01-plan` écrit le plan dans `aidd_docs/tasks/`, puis `/aidd-refine:02-challenge` l'attaque. Chaque objection — deal-breaker **et** suggestion — est corrigée directement dans le fichier, et le challenge est rejoué. La boucle s'arrête à **zéro deal-breaker et zéro suggestion**, sans confirmation intermédiaire.
+Part d'une issue `#N`, lue par `aidd-pm:01-ticket-info`. L'issue est la référence et ne bouge pas : le plan change, ce qu'il doit atteindre non. Une issue sans Target, sans Done-when ou avec une question `- TBD:` restante n'est pas prête à planifier : `ground` s'arrête et propose `delve #N`.
 
-Une vérification `ls` du fichier de plan est intercalée entre l'écriture et le challenge : sans elle, la boucle peut tourner sur un plan qui n'a jamais atteint le disque.
+`/aidd-dev:01-plan` écrit le plan dans `aidd_docs/tasks/`, une vérification `ls` confirme qu'il a atteint le disque, puis `/aidd-refine:02-challenge` l'attaque avec l'issue pour demande. Trois techniques sont imposées : vérification des hypothèses (chaque fichier, symbole ou comportement que le plan suppose est lu dans le code, commande et sortie à l'appui), chemins d'échec, et réfutation contre chaque Done-when. La forme du plan relève du hook `aidd-dev`, le challenge ne juge que le fond.
+
+Chaque constat suit une route. Un deal-breaker prouvé corrige le plan et ouvre un nouveau tour ; un deal-breaker sur le code sans preuve sort de la boucle et reste au rapport ; un deal-breaker qui montre que l'issue elle-même ne tient pas contre le code arrête tout et renvoie à `delve`. Une suggestion dans le périmètre est appliquée sans ouvrir de tour, une suggestion hors périmètre devient une note, un « To decide » devient une question pour l'utilisateur. La boucle s'arrête au premier tour sans deal-breaker, ou après 5 tours.
+
+Sans numéro, `ground` travaille sur la tâche en contexte et prévient que l'arrêt est moins fiable, faute de contrat. « rechallenge », l'ancien nom, atteint encore `ground`.
+
+## `delve`
+
+Transforme un sujet mûri en conversation, ou une issue existante, en issue qui porte le contrat : Target, Hard constraints, Non-goals, Done-when. C'est l'entrée de `ground`.
+
+Un écart observé dans le produit n'est pas un sujet à cadrer : il part vers `aidd-pm:09-defect`, qui l'écrit sous sa propre approbation. Une intention floue, sans résultat vérifiable, passe d'abord par `/aidd-refine:01-brainstorm`, dont le brief reste dans la conversation.
+
+`/aidd-pm:04-spec` écrit une spec brouillon, `/aidd-refine:03-shadow-areas` en relève les zones d'ombre, puis chaque tour pose au plus trois questions à l'utilisateur et attend la réponse : les contradictions du rapport d'abord, puis les `- TBD:`, puis les autres zones ouvertes. Une question que le brief ou une réponse précédente tranche déjà n'est pas posée. Les tours s'arrêtent à zéro `- TBD:` et un rapport `status: clean`, ou quand l'utilisateur clôt ; les questions encore ouvertes vont dans la section Open Questions de l'issue, qui n'est alors pas prête à planifier. La spec reste `draft`.
+
+L'issue est rendue depuis le gabarit `assets/issue-contract.md` : ce que le changement doit atteindre, jamais comment. Avant toute écriture, `delve` montre le titre, le corps, les doublons possibles, l'opération GitHub exacte et la suppression des brouillons, puis attend un accord explicite. Après l'écriture, la spec et le rapport de zones d'ombre sont supprimés : l'issue est la seule autorité.
 
 ## `endtask`
 
-La séquence de clôture complète : commit conventionnel → résolution du répertoire de feature dont `plan.md` porte `status: implemented` → extraction des apprentissages → merge et push → changelog → push des tags → fermeture de l'issue → nettoyage du worktree de tâche. Les fichiers écrits par l'extraction des apprentissages sont commités avant la fusion. Le plan moderne n'est ni renommé ni déplacé : son répertoire, ses phases et son statut constituent l'archive durable.
+La séquence de clôture complète : commit conventionnel → résolution du répertoire de feature dont `plan.md` porte `status: implemented` → extraction des apprentissages, validés par un sous-agent sans question à l'utilisateur → merge et push → changelog → push des tags → fermeture de l'issue → nettoyage du worktree de tâche. Les fichiers écrits par l'extraction des apprentissages sont commités avant la fusion. Le plan moderne n'est ni renommé ni déplacé : son répertoire, ses phases et son statut constituent l'archive durable.
 
 Le mode de branche est détecté, pas demandé : sur `main`, `master`, `develop` ou `staging`, il n'y a pas de branche de plan à merger et l'étape est sautée. Si la branche cible est déjà ouverte dans un autre worktree, la fusion et la release s'y exécutent. Après toutes les étapes applicables réussies, `endtask` retire uniquement le worktree lié à la tâche s'il est propre et non verrouillé, puis supprime sa branche fusionnée. Un échec, des changements restants ou un verrou conservent le worktree et la branche et sont signalés dans le rapport. Le worktree principal n'est jamais supprimé. Le numéro d'issue est résolu automatiquement ; si aucune source ne correspond, la fermeture d'issue est simplement ignorée.
 

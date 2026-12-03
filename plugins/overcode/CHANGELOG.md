@@ -4,6 +4,48 @@
 
 ## [Unreleased]
 
+## [6.4.1] — 2026-12-03
+
+### Changed
+
+- **`alias delve` : tours bornés.** Au plus trois questions par tour, les contradictions du rapport de
+  zones d'ombre d'abord, puis les `- TBD:`, puis les autres zones ouvertes. Une question que le brief
+  ou une réponse précédente tranche déjà n'est pas posée, et tout ce que le brief tranche entre dans
+  la spec.
+
+## [6.4.0] — 2026-12-03
+
+### Added
+
+- **`alias delve`.** D'un sujet mûr ou d'une issue `#N` à une issue qui porte le contrat (Target,
+  Hard constraints, Non-goals, Done-when) : spec brouillon par `aidd-pm:04-spec`, zones d'ombre par
+  `aidd-refine:03-shadow-areas`, tours avec l'utilisateur jusqu'à 0 TBD et `status: clean`. Brainstorm
+  seulement si l'intention est floue, brief gardé en conversation ; un écart observé part vers
+  `aidd-pm:09-defect`. Aucune écriture GitHub ni suppression des brouillons sans accord explicite ;
+  la spec reste `draft`.
+
+### Changed
+
+- **`alias rechallenge` devient `ground`.** Il part d'une issue (`#N`, lue par `aidd-pm:01-ticket-info`)
+  et refuse celle qui n'est pas prête à planifier (Target ou Done-when absent, TBD restant) en
+  proposant `delve`. Le plan est challengé contre l'issue et le code courant : un deal-breaker sur le
+  code exige sa commande et sa sortie. Fin du critère « 0 deal-breaker et 0 suggestion » : arrêt au
+  premier tour sans deal-breaker, les suggestions dans le périmètre sont appliquées sans relancer de
+  tour, plafond de 5 tours. « rechallenge » reste un déclencheur de `ground` jusqu'à la 7.0.0.
+- **Garde de délégation étendue à `alias`.** `aidd-delegation.mjs` lit aussi la skill `alias` ;
+  `aidd-dev:02-implement`, qu'`endtask` cite, entre au contrat (2.6.0).
+- **Contrat de délégation : `aidd-pm` et `aidd-refine:01-brainstorm` y entrent.** Trois routes
+  `aidd-pm` (`01-ticket-info`, `04-spec`, `09-defect`, minimum 2.8.0) et le brainstorm (3.2.0, brief
+  gardé en conversation) ; `aidd-refine:02-challenge` passe au minimum 3.3.0, première version qui
+  écrit `challenge.md` et expose ses techniques. La garde `aidd-delegation.mjs` reconnaît le paquet
+  `aidd-pm` et vérifie une route inconnue et une version insuffisante. `aidd-pm` est désormais
+  requis par `delve` et par `ground #N` ; sans lui, seul `ground` sans numéro reste disponible.
+- **`endtask` : apprentissages validés par un sous-agent.** `10-learn` attend désormais une décision
+  par ligne ; un sous-agent validateur la donne à la place de l'utilisateur (lesson appuyée par son
+  passage, durable, non couverte ; règle seulement si elle contraint les tâches suivantes). Une ligne
+  qui exige une information absente de la source est écartée et signalée. Le rapport compte les
+  apprentissages écrits et écartés ; `learn.md` doit consigner l'exécution.
+
 ## [6.3.1] — 2026-12-02
 
 ### Fixed

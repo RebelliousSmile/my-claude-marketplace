@@ -58,11 +58,17 @@ Attempt to resolve `issue_number` from the following sources in priority order. 
 
 Confirm that `plan_directory`, `plan_file`, every declared phase and an optional `review.md` are tracked by Git. No archive rename is performed: `status: implemented` in `plan.md` is the completion marker.
 
-### Step 4 — Capture learnings (auto-validate)
+### Step 4 — Capture learnings (delegated validation)
 
 Invoke `/aidd-context:10-learn` from `task_worktree` on `plan_directory`, using `plan.md` as the primary source and its phase/review files only as supporting evidence.
 
-**Auto-validate all proposed learnings without asking for confirmation** — save every entry that the skill surfaces. Do not pause or prompt the user at this step.
+Learning runs on every task and never asks the user. Each time `10-learn` waits for an answer, a fresh validator subagent gives it instead:
+
+- **Proposal table** — the validator receives the table, each row's cited passage and `plan_directory`, and returns per row `validate`, `modify` (new wording) or `skip` with a one-line reason. It validates a lesson that its passage supports, that outlives the task and that no existing entry covers; a generation row (rule) only when the lesson constrains later tasks. Its decisions are passed back as the user's answer.
+- **Task folder** — answer `plan_directory`.
+- **Decision section the source never states** — never inferred: the row becomes `skip`, reason `needs the user`.
+
+Without a subagent capability, apply the same rubric in the current context and say so in the report. After writing, require `<plan_directory>/learn.md` to hold this run, unless every row was skipped.
 
 Before merging, review and commit any task-worktree changes produced by learning with a conventional commit. Require `git -C <task_worktree> status --porcelain` to be empty afterward; if it is not, stop and report the remaining changes. Record the final `current_branch` tip as `task_tip` after this commit. The merge must include `task_tip`.
 
@@ -116,6 +122,7 @@ After the primary worktree has switched off the task branch, or after the linked
 | Field | Value |
 |---|---|
 | Commit | `<sha> <message>` |
+| Learnings | `<n>` written, `<n>` skipped (`<n>` needs the user), rules generated or `—`, validator subagent or in-context |
 | Plan completed | `<plan_directory>/plan.md` (`status: implemented|reviewed`) |
 | Branch mode | `plan branch merged into <target>` or `direct commit on <target>` |
 | Task worktree | `<task_worktree>` removed, retained with reason, or `—` for direct branch/primary worktree |

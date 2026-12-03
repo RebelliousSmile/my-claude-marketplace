@@ -91,7 +91,7 @@ for (const p of index.plugins) {
 
 // Une skill numérote son ordre dans la table de SKILL.md et, la plupart du temps,
 // dans le nom du fichier. Les deux conventions coexistent volontairement :
-//   `alias`  → table `| 01 | rechallenge |` + fichier `01-rechallenge.md`
+//   `alias`  → table `| 01 | ground |`      + fichier `01-ground.md`
 //   `status` → table `| 01 | memory |`      + fichier `memory.md`
 // La correspondance se lit donc toujours depuis la table, jamais entre fichiers.
 // Un SKILL.md contient souvent plusieurs tables numérotées de la même forme

@@ -1,16 +1,22 @@
 {
   "packages": {
-    "aidd-refine": "3.0.1",
-    "aidd-dev": "2.10.0"
+    "aidd-refine": "3.4.0",
+    "aidd-dev": "2.10.0",
+    "aidd-pm": "2.8.0"
   },
   "skills": [
+    "aidd-refine:01-brainstorm",
     "aidd-refine:03-shadow-areas",
     "aidd-refine:02-challenge",
     "aidd-refine:04-fact-check",
     "aidd-dev:04-audit",
     "aidd-dev:03-assert",
     "aidd-dev:01-plan",
+    "aidd-dev:02-implement",
     "aidd-dev:05-review",
-    "aidd-dev:07-refactor"
+    "aidd-dev:07-refactor",
+    "aidd-pm:01-ticket-info",
+    "aidd-pm:04-spec",
+    "aidd-pm:09-defect"
   ]
 }

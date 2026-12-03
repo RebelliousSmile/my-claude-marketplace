@@ -10,16 +10,22 @@ const BUNDLED_CATALOG = join(ROOT, 'tools/eval/fixtures-aidd-delegation/current-
 const TARGET_ROOTS = [
   join(ROOT, 'plugins/overcode/skills/foresee'),
   join(ROOT, 'plugins/overcode/skills/taste'),
+  join(ROOT, 'plugins/overcode/skills/alias'),
 ];
 const REQUIRED_SKILLS = new Set([
+  'aidd-refine:01-brainstorm',
   'aidd-refine:03-shadow-areas',
   'aidd-refine:02-challenge',
   'aidd-refine:04-fact-check',
   'aidd-dev:04-audit',
   'aidd-dev:03-assert',
   'aidd-dev:01-plan',
+  'aidd-dev:02-implement',
   'aidd-dev:05-review',
   'aidd-dev:07-refactor',
+  'aidd-pm:01-ticket-info',
+  'aidd-pm:04-spec',
+  'aidd-pm:09-defect',
 ]);
 const REMOVED = [
   'plugins/overcode/skills/foresee/references/improvement-patterns.md',
@@ -44,7 +50,7 @@ function parseContract(text) {
   const entries = [];
   for (const line of text.split(/\r?\n/)) {
     const cells = line.split('|').slice(1, -1).map((cell) => cell.trim().replaceAll('`', ''));
-    if (cells.length !== 5 || !/^aidd-(dev|refine)$/.test(cells[0])) continue;
+    if (cells.length !== 5 || !/^aidd-(dev|refine|pm)$/.test(cells[0])) continue;
     entries.push({ package: cells[0], minimum: cells[1], capability: cells[2], skill: cells[3], output: cells[4] });
   }
   return entries;
@@ -103,7 +109,7 @@ function forbiddenFindings(text) {
 }
 
 function unknownRoutes(text, known) {
-  const ids = text.match(/aidd-(?:dev|refine):\d{2}-[a-z0-9-]+/g) ?? [];
+  const ids = text.match(/aidd-(?:dev|refine|pm):\d{2}-[a-z0-9-]+/g) ?? [];
   return [...new Set(ids)].filter((id) => !known.has(id));
 }
 
@@ -126,6 +132,16 @@ function validateFixtures() {
   }
   if (unknownRoutes('Delegate to aidd-dev:04-audit.', fixtureKnown).length) {
     throw new Error('positive-known-route: false unknown route');
+  }
+  if (unknownRoutes('Delegate to aidd-pm:99-retired.', new Set(['aidd-pm:04-spec']))[0] !== 'aidd-pm:99-retired') {
+    throw new Error('negative-unknown-pm-route: expected an unknown canonical route');
+  }
+  const pmEntry = [{ package: 'aidd-pm', minimum: '2.8.0', skill: 'aidd-pm:04-spec' }];
+  if (validateCatalog(pmEntry, { packages: { 'aidd-pm': '2.8.0' }, skills: ['aidd-pm:04-spec'] }).length) {
+    throw new Error('positive-pm-version: false version problem');
+  }
+  if (!validateCatalog(pmEntry, { packages: { 'aidd-pm': '2.7.9' }, skills: ['aidd-pm:04-spec'] }).some((p) => p.includes('aidd-pm'))) {
+    throw new Error('negative-pm-version: version below minimum was accepted');
   }
 
   const positiveConsent = [
@@ -175,6 +191,8 @@ function validateRoutes(problems) {
     ['plugins/overcode/skills/foresee/actions/02-analyze-code.md', ['aidd-dev:04-audit', 'architecture', 'code-quality', 'tests']],
     ['plugins/overcode/skills/foresee/actions/03-analyze-dep.md', ['aidd-dev:04-audit', 'dependencies', 'five dependencies']],
     ['plugins/overcode/skills/foresee/actions/04-analyze-resilience.md', ['aidd-refine:03-shadow-areas', 'aidd-refine:02-challenge', 'aidd-dev:04-audit', 'architecture', 'tests', 'at most three']],
+    ['plugins/overcode/skills/alias/actions/01-ground.md', ['aidd-pm:01-ticket-info', 'aidd-dev:01-plan', 'aidd-refine:02-challenge', 'Assumptions check', '5 rounds']],
+    ['plugins/overcode/skills/alias/actions/09-delve.md', ['aidd-pm:01-ticket-info', 'aidd-pm:04-spec', 'aidd-pm:09-defect', 'aidd-refine:01-brainstorm', 'aidd-refine:03-shadow-areas', 'never set or offer `locked`']],
     ['plugins/overcode/skills/taste/actions/01-assess-doc.md', ['aidd-refine:04-fact-check', '--limit 25']],
     ['plugins/overcode/skills/taste/actions/02-assess-code.md', ['aidd-dev:04-audit', 'aidd-dev:03-assert', 'consent: required']],
     ['plugins/overcode/skills/taste/actions/03-assess-sobriety.md', ['aidd-dev:04-audit', 'aidd-dev:05-review', 'aidd-refine:02-challenge', 'aidd-dev:07-refactor', 'aidd-dev:01-plan', 'sc-css:audit', 'sc-css:improve', 'consent: required', 'Add minimally', 'Retain', 'Simplify', 'Merge', 'Remove']],

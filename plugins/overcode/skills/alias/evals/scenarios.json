@@ -1,74 +1,334 @@
 [
-  { "prompt": "plan and challenge this feature", "expect_action": "rechallenge" },
-  { "prompt": "alias rechallenge", "expect_action": "rechallenge" },
-  { "prompt": "rechallenge", "expect_action": "rechallenge" },
-  { "prompt": "plan then challenge in a loop", "expect_action": "rechallenge" },
-  { "prompt": "challenge the plan until clean", "expect_action": "rechallenge" },
-  { "prompt": "end task", "expect_action": "endtask" },
-  { "prompt": "alias endtask", "expect_action": "endtask" },
-  { "prompt": "endtask", "expect_action": "endtask" },
-  { "prompt": "wrap up this task", "expect_action": "endtask" },
-  { "prompt": "commit and release", "expect_action": "endtask" },
-  { "prompt": "end plan", "expect_action": "endtask" },
-  { "prompt": "alias endplan", "expect_action": "endtask" },
-  { "prompt": "endplan", "expect_action": "endtask" },
-  { "prompt": "merge the plan branch", "expect_action": "endtask" },
-  { "prompt": "archive the plan", "expect_action": "endtask" },
-  { "prompt": "finish the plan branch", "expect_action": "endtask" },
-  { "prompt": "bump plugin sc-js minor", "expect_action": "bump-plugin" },
-  { "prompt": "alias bump-plugin", "expect_action": "bump-plugin" },
-  { "prompt": "bump-plugin", "expect_action": "bump-plugin" },
-  { "prompt": "release plugin writing", "expect_action": "bump-plugin" },
-  { "prompt": "monter en version overcode", "expect_action": "bump-plugin" },
-  { "prompt": "bumper le plugin overcode", "expect_action": "bump-plugin" },
-  { "prompt": "just run the plan", "expect_action": null },
-  { "prompt": "just run the review", "expect_action": null },
-  { "prompt": "challenge this doc", "expect_action": null },
-  { "prompt": "where are we in the project", "expect_action": "previously" },
-  { "prompt": "catch me up", "expect_action": "previously" },
-  { "prompt": "project snapshot", "expect_action": "previously" },
-  { "prompt": "alias previously", "expect_action": "previously" },
-  { "prompt": "previously --backlog docs/projet.md", "expect_action": "previously" },
-  { "prompt": "previously 20 --backlog docs/projet.md", "expect_action": "previously" },
-  { "prompt": "previously --backlog docs/projet.md --milestone Version 2", "expect_action": "previously" },
-  { "prompt": "previously 7d --backlog docs/projet.md --ml Version 2", "expect_action": "previously" },
-  { "prompt": "gitit", "expect_action": "gitit" },
-  { "prompt": "alias gitit", "expect_action": "gitit" },
-  { "prompt": "init le dépôt git et pousse sur github", "expect_action": "gitit" },
-  { "prompt": "versionne ce dossier dans un dépôt git", "expect_action": "gitit" },
-  { "prompt": "crée le dépôt git pour R", "expect_action": "gitit" },
-  { "prompt": "mirror", "expect_action": "mirror" },
-  { "prompt": "alias mirror", "expect_action": "mirror" },
-  { "prompt": "comparer les deux navigateurs", "expect_action": "mirror" },
-  { "prompt": "corriger les différences maquette vs impl", "expect_action": "mirror" },
-  { "prompt": "trouve les différences dans cette image", "expect_action": "mirror" },
-  { "prompt": "aligne l'implémentation sur la maquette de gauche", "expect_action": "mirror" },
-  { "prompt": "alias smarten", "expect_action": null },
-  { "prompt": "alias skillconf", "expect_action": null },
-  { "prompt": "alias weeklyemail", "expect_action": null },
-  { "prompt": "alias codex-vision", "expect_action": null },
-  { "prompt": "alias backlog README-projet.md", "expect_action": null },
-  { "prompt": "liste simplement les issues de ce dépôt", "expect_action": null },
-  { "prompt": "modifie ce fichier Markdown", "expect_action": null },
-  { "prompt": "debrief", "expect_action": "debrief" },
-  { "prompt": "alias debrief", "expect_action": "debrief" },
-  { "prompt": "rétrospective des dernières sessions", "expect_action": "debrief" },
-  { "prompt": "qu'est-ce qui a bloqué ces derniers jours", "expect_action": "debrief" },
-  { "prompt": "où est-ce que j'ai perdu du temps", "expect_action": "debrief" },
-  { "prompt": "analyse mes conversations pour trouver des axes d'amélioration", "expect_action": "debrief" },
-  { "prompt": "comment j'utilise les skills", "expect_action": "debrief" },
-  { "prompt": "debrief 30d --scope global", "expect_action": "debrief" },
-  { "prompt": "debrief --focus plugins", "expect_action": "debrief" },
-  { "prompt": "debrief --focus tokens", "expect_action": "debrief" },
-  { "prompt": "debrief --focus skill-quality --skill overcode:alias", "expect_action": "debrief" },
-  { "prompt": "analyse la qualité de mes skills", "expect_action": "debrief" },
-  { "prompt": "analyse mon usage des tokens", "expect_action": "debrief" },
-  { "prompt": "what slowed us down in the last sessions", "expect_action": "debrief" },
-  { "prompt": "verify-prod #229 #231", "expect_action": "verify-prod" },
-  { "prompt": "alias verify-prod", "expect_action": "verify-prod" },
-  { "prompt": "vérifie en production la résolution des issues 229 et 235", "expect_action": "verify-prod" },
-  { "prompt": "verify the fixes in production with the browser", "expect_action": "verify-prod" },
-  { "prompt": "déploie en production", "expect_action": null },
-  { "prompt": "résume-moi la dernière conversation", "expect_action": null },
-  { "prompt": "lance les tests et donne-moi la couverture", "expect_action": null }
+  {
+    "prompt": "plan and challenge this feature",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "alias rechallenge",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "rechallenge",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "ground",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "alias ground",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "ground #12",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "valide le plan de l'issue 12 contre le code",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "rechallenge #12",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "end task",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "alias endtask",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "endtask",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "wrap up this task",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "commit and release",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "end plan",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "alias endplan",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "endplan",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "merge the plan branch",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "archive the plan",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "finish the plan branch",
+    "expect_action": "endtask"
+  },
+  {
+    "prompt": "bump plugin sc-js minor",
+    "expect_action": "bump-plugin"
+  },
+  {
+    "prompt": "alias bump-plugin",
+    "expect_action": "bump-plugin"
+  },
+  {
+    "prompt": "bump-plugin",
+    "expect_action": "bump-plugin"
+  },
+  {
+    "prompt": "release plugin writing",
+    "expect_action": "bump-plugin"
+  },
+  {
+    "prompt": "monter en version overcode",
+    "expect_action": "bump-plugin"
+  },
+  {
+    "prompt": "bumper le plugin overcode",
+    "expect_action": "bump-plugin"
+  },
+  {
+    "prompt": "just run the plan",
+    "expect_action": null
+  },
+  {
+    "prompt": "just run the review",
+    "expect_action": null
+  },
+  {
+    "prompt": "challenge this doc",
+    "expect_action": null
+  },
+  {
+    "prompt": "where are we in the project",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "catch me up",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "project snapshot",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "alias previously",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "previously --backlog docs/projet.md",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "previously 20 --backlog docs/projet.md",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "previously --backlog docs/projet.md --milestone Version 2",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "previously 7d --backlog docs/projet.md --ml Version 2",
+    "expect_action": "previously"
+  },
+  {
+    "prompt": "gitit",
+    "expect_action": "gitit"
+  },
+  {
+    "prompt": "alias gitit",
+    "expect_action": "gitit"
+  },
+  {
+    "prompt": "init le dépôt git et pousse sur github",
+    "expect_action": "gitit"
+  },
+  {
+    "prompt": "versionne ce dossier dans un dépôt git",
+    "expect_action": "gitit"
+  },
+  {
+    "prompt": "crée le dépôt git pour R",
+    "expect_action": "gitit"
+  },
+  {
+    "prompt": "mirror",
+    "expect_action": "mirror"
+  },
+  {
+    "prompt": "alias mirror",
+    "expect_action": "mirror"
+  },
+  {
+    "prompt": "comparer les deux navigateurs",
+    "expect_action": "mirror"
+  },
+  {
+    "prompt": "corriger les différences maquette vs impl",
+    "expect_action": "mirror"
+  },
+  {
+    "prompt": "trouve les différences dans cette image",
+    "expect_action": "mirror"
+  },
+  {
+    "prompt": "aligne l'implémentation sur la maquette de gauche",
+    "expect_action": "mirror"
+  },
+  {
+    "prompt": "alias smarten",
+    "expect_action": null
+  },
+  {
+    "prompt": "alias skillconf",
+    "expect_action": null
+  },
+  {
+    "prompt": "alias weeklyemail",
+    "expect_action": null
+  },
+  {
+    "prompt": "alias codex-vision",
+    "expect_action": null
+  },
+  {
+    "prompt": "alias backlog README-projet.md",
+    "expect_action": null
+  },
+  {
+    "prompt": "liste simplement les issues de ce dépôt",
+    "expect_action": null
+  },
+  {
+    "prompt": "modifie ce fichier Markdown",
+    "expect_action": null
+  },
+  {
+    "prompt": "debrief",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "alias debrief",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "rétrospective des dernières sessions",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "qu'est-ce qui a bloqué ces derniers jours",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "où est-ce que j'ai perdu du temps",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "analyse mes conversations pour trouver des axes d'amélioration",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "comment j'utilise les skills",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "debrief 30d --scope global",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "debrief --focus plugins",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "debrief --focus tokens",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "debrief --focus skill-quality --skill overcode:alias",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "analyse la qualité de mes skills",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "analyse mon usage des tokens",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "what slowed us down in the last sessions",
+    "expect_action": "debrief"
+  },
+  {
+    "prompt": "verify-prod #229 #231",
+    "expect_action": "verify-prod"
+  },
+  {
+    "prompt": "alias verify-prod",
+    "expect_action": "verify-prod"
+  },
+  {
+    "prompt": "vérifie en production la résolution des issues 229 et 235",
+    "expect_action": "verify-prod"
+  },
+  {
+    "prompt": "verify the fixes in production with the browser",
+    "expect_action": "verify-prod"
+  },
+  {
+    "prompt": "déploie en production",
+    "expect_action": null
+  },
+  {
+    "prompt": "résume-moi la dernière conversation",
+    "expect_action": null
+  },
+  {
+    "prompt": "lance les tests et donne-moi la couverture",
+    "expect_action": null
+  },
+  {
+    "prompt": "delve",
+    "expect_action": "delve"
+  },
+  {
+    "prompt": "alias delve",
+    "expect_action": "delve"
+  },
+  {
+    "prompt": "le sujet est mûr, crée l'issue",
+    "expect_action": "delve"
+  },
+  {
+    "prompt": "delve #12",
+    "expect_action": "delve"
+  },
+  {
+    "prompt": "turn this discussion into an issue",
+    "expect_action": "delve"
+  },
+  {
+    "prompt": "ferme l'issue 12",
+    "expect_action": null
+  },
+  {
+    "prompt": "dig into this module",
+    "expect_action": null
+  },
+  {
+    "prompt": "quiz-moi sur le projet",
+    "expect_action": null
+  }
 ]

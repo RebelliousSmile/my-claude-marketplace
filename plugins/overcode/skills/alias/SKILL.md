@@ -2,7 +2,7 @@
 name: alias
 description: Fires a pre-crafted workflow prompt for recurring project operations. Use for plan/review chains, project snapshots, session retrospectives, or visual reconciliation. Do NOT use for custom workflows or when direct control over each step is required.
 author: François-Xavier Guillois
-version: 4.10.0
+version: 4.11.0
 vibe_version: ">=1.0.0"
 permissions:
   - bash
@@ -25,7 +25,7 @@ Expands a short command into a well-crafted, pre-authored prompt that chains aid
 
 | #   | Action        | Role                                                                           | Input                        |
 | --- | ------------- | ------------------------------------------------------------------------------ | ---------------------------- |
-| 01  | `rechallenge` | Plan the current task, then challenge until 0 deal-breakers and 0 suggestions  | current task in context      |
+| 01  | `ground`      | Issue → plan → challenge against the issue and the current code, until a round finds no deal-breaker (5 rounds at most) | `#N`, else the current task in context |
 | 02  | `endtask`     | Commit → resolve implemented plan directory → learn (auto) → merge/push → changelog → push tags → close issue → safe worktree/branch cleanup | current branch + optional issue number |
 | 03  | `bump-plugin` | Bump version + description across plugin.json and marketplace.json → verify → commit → push | plugin name + version or bump type |
 | 04  | `previously`  | Documentary catch-up — previous conversations + `aidd_docs/` movement + git state, no build and no audit | optional depth (commit count or duration like 7d), `--backlog <file.md>`, and optional `--milestone`/`--ml <title>` |
@@ -33,12 +33,14 @@ Expands a short command into a well-crafted, pre-authored prompt that chains aid
 | 06  | `mirror`      | Image deux navigateurs côte à côte → diff texte + style → corrections via le contrat agent `design/agents/copycat.md` | image (chemin ou collée) + optionnel `--ref right` |
 | 07  | `debrief`     | Rétrospective de méthode, qualité bornée des skills et usage des tokens via AIDD telemetry quand il est actif | profondeur optionnelle (sessions ou durée), `--scope`, `--focus`, `--skill`, `--save <file.md>` |
 | 08  | `verify-prod` | Vérification en production, au navigateur, d'une liste fermée d'issues sous un goal borné (sorties prévues, deux essais, écriture seulement autorisée, nettoyage, rapport vérifié / non prouvé) | numéros d'issues + `--base-url`, `--allow-write <#issue>`, `--recipes <fichier>` |
+| 09  | `delve`       | Subject or issue → spec draft → shadow areas → rounds with the user → issue carrying the contract, written after agreement | subject in context or `#N` |
 
 ## Default flow
 
 Trigger-to-action mapping:
 
-- "plan and challenge", "plan then challenge", "alias rechallenge", "rechallenge", "challenge the plan in a loop", "plan with challenge" → `rechallenge`
+- "ground", "alias ground", "ground #<n>", "valide le plan de l'issue <n> contre le code", "plan and challenge", "plan then challenge", "plan with challenge" → `ground`
+- "rechallenge", "alias rechallenge", "rechallenge #<n>" → `ground` (former name, removed in 7.0.0)
 - "end task", "close task", "endtask", "alias endtask", "commit and release", "wrap up this task", "finish the task", "end plan", "close plan", "endplan", "merge the plan branch", "archive the plan", "finish the plan branch" → `endtask`
 - "bump plugin", "release plugin", "bump-plugin", "alias bump-plugin", "monter en version", "bumper le plugin", "release <plugin>" → `bump-plugin`
 - "where are we in the project", "catch me up", "what's the current project state", "project snapshot", "previously", "alias previously" → `previously`
@@ -46,6 +48,7 @@ Trigger-to-action mapping:
 - "mirror", "alias mirror", "comparer les deux navigateurs", "corriger les différences maquette", "aligner l'implémentation sur la maquette", "réconcilier mockup vs impl", "trouve les différences dans l'image", "corrige les écarts visuels" → `mirror`
 - "debrief", "alias debrief", "rétrospective", "retro", "qu'est-ce qui a bloqué", "où est-ce que j'ai perdu du temps", "comment j'utilise les skills", "analyse la qualité de mes skills", "analyse mon usage des tokens", "analyse mes conversations", "axes d'amélioration", "post-mortem des sessions", "what slowed us down", "how did we work" → `debrief`
 - "verify-prod", "alias verify-prod", "vérifie en production", "vérifie la résolution en prod", "teste les correctifs en production avec Claude in Chrome", "verify the fixes in production", "check the issues are fixed in prod" → `verify-prod`
+- "delve", "alias delve", "delve #<n>", "le sujet est mûr, crée l'issue", "transforme la discussion en issue", "cadre l'issue", "turn this discussion into an issue", "the subject is ripe, write the issue" → `delve`
 
 ## Transversal rules
 
