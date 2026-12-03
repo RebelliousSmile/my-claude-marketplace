@@ -10,6 +10,7 @@ const BUNDLED_CATALOG = join(ROOT, 'tools/eval/fixtures-aidd-delegation/current-
 const TARGET_ROOTS = [
   join(ROOT, 'plugins/overcode/skills/foresee'),
   join(ROOT, 'plugins/overcode/skills/taste'),
+  join(ROOT, 'plugins/overcode/skills/alias'),
 ];
 const REQUIRED_SKILLS = new Set([
   'aidd-refine:01-brainstorm',
@@ -19,6 +20,7 @@ const REQUIRED_SKILLS = new Set([
   'aidd-dev:04-audit',
   'aidd-dev:03-assert',
   'aidd-dev:01-plan',
+  'aidd-dev:02-implement',
   'aidd-dev:05-review',
   'aidd-dev:07-refactor',
   'aidd-pm:01-ticket-info',
@@ -189,6 +191,7 @@ function validateRoutes(problems) {
     ['plugins/overcode/skills/foresee/actions/02-analyze-code.md', ['aidd-dev:04-audit', 'architecture', 'code-quality', 'tests']],
     ['plugins/overcode/skills/foresee/actions/03-analyze-dep.md', ['aidd-dev:04-audit', 'dependencies', 'five dependencies']],
     ['plugins/overcode/skills/foresee/actions/04-analyze-resilience.md', ['aidd-refine:03-shadow-areas', 'aidd-refine:02-challenge', 'aidd-dev:04-audit', 'architecture', 'tests', 'at most three']],
+    ['plugins/overcode/skills/alias/actions/09-delve.md', ['aidd-pm:01-ticket-info', 'aidd-pm:04-spec', 'aidd-pm:09-defect', 'aidd-refine:01-brainstorm', 'aidd-refine:03-shadow-areas', 'never set or offer `locked`']],
     ['plugins/overcode/skills/taste/actions/01-assess-doc.md', ['aidd-refine:04-fact-check', '--limit 25']],
     ['plugins/overcode/skills/taste/actions/02-assess-code.md', ['aidd-dev:04-audit', 'aidd-dev:03-assert', 'consent: required']],
     ['plugins/overcode/skills/taste/actions/03-assess-sobriety.md', ['aidd-dev:04-audit', 'aidd-dev:05-review', 'aidd-refine:02-challenge', 'aidd-dev:07-refactor', 'aidd-dev:01-plan', 'sc-css:audit', 'sc-css:improve', 'consent: required', 'Add minimally', 'Retain', 'Simplify', 'Merge', 'Remove']],

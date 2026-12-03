@@ -4,7 +4,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`alias delve`.** D'un sujet mûr ou d'une issue `#N` à une issue qui porte le contrat (Target,
+  Hard constraints, Non-goals, Done-when) : spec brouillon par `aidd-pm:04-spec`, zones d'ombre par
+  `aidd-refine:03-shadow-areas`, tours avec l'utilisateur jusqu'à 0 TBD et `status: clean`. Brainstorm
+  seulement si l'intention est floue, brief gardé en conversation ; un écart observé part vers
+  `aidd-pm:09-defect`. Aucune écriture GitHub ni suppression des brouillons sans accord explicite ;
+  la spec reste `draft`.
+
 ### Changed
+
+- **Garde de délégation étendue à `alias`.** `aidd-delegation.mjs` lit aussi la skill `alias` ;
+  `aidd-dev:02-implement`, qu'`endtask` cite, entre au contrat (2.6.0).
 
 - **Contrat de délégation : `aidd-pm` et `aidd-refine:01-brainstorm` y entrent.** Trois routes
   `aidd-pm` (`01-ticket-info`, `04-spec`, `09-defect`, minimum 2.8.0) et le brainstorm (3.2.0, brief

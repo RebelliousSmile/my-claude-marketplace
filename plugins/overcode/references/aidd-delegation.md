@@ -13,6 +13,7 @@ Overcode keeps stable public entry points while delegating general analysis to t
 | `aidd-dev` | `2.4.1` | repository or pillar audit | `aidd-dev:04-audit` | ranked audit report |
 | `aidd-dev` | `2.4.1` | runnable project assertions | `aidd-dev:03-assert` | assertion results |
 | `aidd-dev` | `2.4.1` | correction plan from a delegated report | `aidd-dev:01-plan` | phased plan in `aidd_docs/tasks/` |
+| `aidd-dev` | `2.6.0` | plan executed to its completion status | `aidd-dev:02-implement` | plan with `status: implemented` |
 | `aidd-dev` | `2.5.0` | relevancy of a diff against its need | `aidd-dev:05-review` | review report |
 | `aidd-dev` | `2.6.0` | behavior-preserving application of pasted findings (`cleanup`) | `aidd-dev:07-refactor` | applied changes and their no-regression check |
 | `aidd-pm` | `2.8.0` | ticket read, without a write | `aidd-pm:01-ticket-info` | ticket details |
