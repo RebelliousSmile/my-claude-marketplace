@@ -6,6 +6,12 @@
 
 ### Changed
 
+- **Contrat de délégation : `aidd-pm` et `aidd-refine:01-brainstorm` y entrent.** Trois routes
+  `aidd-pm` (`01-ticket-info`, `04-spec`, `09-defect`, minimum 2.8.0) et le brainstorm (3.2.0, brief
+  gardé en conversation) ; `aidd-refine:02-challenge` passe au minimum 3.3.0, première version qui
+  écrit `challenge.md` et expose ses techniques. La garde `aidd-delegation.mjs` reconnaît le paquet
+  `aidd-pm` et vérifie une route inconnue et une version insuffisante.
+
 - **`endtask` : apprentissages validés par un sous-agent.** `10-learn` attend désormais une décision
   par ligne ; un sous-agent validateur la donne à la place de l'utilisateur (lesson appuyée par son
   passage, durable, non couverte ; règle seulement si elle contraint les tâches suivantes). Une ligne

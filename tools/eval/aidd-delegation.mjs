@@ -12,6 +12,7 @@ const TARGET_ROOTS = [
   join(ROOT, 'plugins/overcode/skills/taste'),
 ];
 const REQUIRED_SKILLS = new Set([
+  'aidd-refine:01-brainstorm',
   'aidd-refine:03-shadow-areas',
   'aidd-refine:02-challenge',
   'aidd-refine:04-fact-check',
@@ -20,6 +21,9 @@ const REQUIRED_SKILLS = new Set([
   'aidd-dev:01-plan',
   'aidd-dev:05-review',
   'aidd-dev:07-refactor',
+  'aidd-pm:01-ticket-info',
+  'aidd-pm:04-spec',
+  'aidd-pm:09-defect',
 ]);
 const REMOVED = [
   'plugins/overcode/skills/foresee/references/improvement-patterns.md',
@@ -44,7 +48,7 @@ function parseContract(text) {
   const entries = [];
   for (const line of text.split(/\r?\n/)) {
     const cells = line.split('|').slice(1, -1).map((cell) => cell.trim().replaceAll('`', ''));
-    if (cells.length !== 5 || !/^aidd-(dev|refine)$/.test(cells[0])) continue;
+    if (cells.length !== 5 || !/^aidd-(dev|refine|pm)$/.test(cells[0])) continue;
     entries.push({ package: cells[0], minimum: cells[1], capability: cells[2], skill: cells[3], output: cells[4] });
   }
   return entries;
@@ -103,7 +107,7 @@ function forbiddenFindings(text) {
 }
 
 function unknownRoutes(text, known) {
-  const ids = text.match(/aidd-(?:dev|refine):\d{2}-[a-z0-9-]+/g) ?? [];
+  const ids = text.match(/aidd-(?:dev|refine|pm):\d{2}-[a-z0-9-]+/g) ?? [];
   return [...new Set(ids)].filter((id) => !known.has(id));
 }
 
@@ -126,6 +130,16 @@ function validateFixtures() {
   }
   if (unknownRoutes('Delegate to aidd-dev:04-audit.', fixtureKnown).length) {
     throw new Error('positive-known-route: false unknown route');
+  }
+  if (unknownRoutes('Delegate to aidd-pm:99-retired.', new Set(['aidd-pm:04-spec']))[0] !== 'aidd-pm:99-retired') {
+    throw new Error('negative-unknown-pm-route: expected an unknown canonical route');
+  }
+  const pmEntry = [{ package: 'aidd-pm', minimum: '2.8.0', skill: 'aidd-pm:04-spec' }];
+  if (validateCatalog(pmEntry, { packages: { 'aidd-pm': '2.8.0' }, skills: ['aidd-pm:04-spec'] }).length) {
+    throw new Error('positive-pm-version: false version problem');
+  }
+  if (!validateCatalog(pmEntry, { packages: { 'aidd-pm': '2.7.9' }, skills: ['aidd-pm:04-spec'] }).some((p) => p.includes('aidd-pm'))) {
+    throw new Error('negative-pm-version: version below minimum was accepted');
   }
 
   const positiveConsent = [

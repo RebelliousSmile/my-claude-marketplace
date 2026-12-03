@@ -7,13 +7,17 @@ Overcode keeps stable public entry points while delegating general analysis to t
 | Package | Minimum compatible version | Capability | Canonical skill | Expected output |
 |---|---:|---|---|---|
 | `aidd-refine` | `3.0.1` | prospective gaps in an unfinished document | `aidd-refine:03-shadow-areas` | shadow report |
-| `aidd-refine` | `2.2.4` | correctness of completed work against an agreed plan | `aidd-refine:02-challenge` | correctness report |
+| `aidd-refine` | `3.2.0` | unclear intent clarified with the user | `aidd-refine:01-brainstorm` | approved brief, kept in the conversation unless the user chooses otherwise |
+| `aidd-refine` | `3.3.0` | correctness of completed work or a plan against an agreed reference | `aidd-refine:02-challenge` | correctness report, `challenge.md` in the task folder |
 | `aidd-refine` | `3.0.1` | externally verifiable factual claims | `aidd-refine:04-fact-check` | cited verification and rewrite artifact |
 | `aidd-dev` | `2.4.1` | repository or pillar audit | `aidd-dev:04-audit` | ranked audit report |
 | `aidd-dev` | `2.4.1` | runnable project assertions | `aidd-dev:03-assert` | assertion results |
 | `aidd-dev` | `2.4.1` | correction plan from a delegated report | `aidd-dev:01-plan` | phased plan in `aidd_docs/tasks/` |
 | `aidd-dev` | `2.5.0` | relevancy of a diff against its need | `aidd-dev:05-review` | review report |
 | `aidd-dev` | `2.6.0` | behavior-preserving application of pasted findings (`cleanup`) | `aidd-dev:07-refactor` | applied changes and their no-regression check |
+| `aidd-pm` | `2.8.0` | ticket read, without a write | `aidd-pm:01-ticket-info` | ticket details |
+| `aidd-pm` | `2.8.0` | feature spec drafted or refined | `aidd-pm:04-spec` | `spec.md` in the task folder |
+| `aidd-pm` | `2.8.0` | defect captured from an observed mismatch, written on consent | `aidd-pm:09-defect` | backlog defect |
 
 These versions describe the contract inspected by this plugin release. Newer versions are compatible only while their catalogue still exposes the canonical skill and its expected role. The table is not a copy of every AIDD skill.
 
