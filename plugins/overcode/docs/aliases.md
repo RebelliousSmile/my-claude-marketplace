@@ -42,7 +42,7 @@ Transforme un sujet mûri en conversation, ou une issue existante, en issue qui 
 
 Un écart observé dans le produit n'est pas un sujet à cadrer : il part vers `aidd-pm:09-defect`, qui l'écrit sous sa propre approbation. Une intention floue, sans résultat vérifiable, passe d'abord par `/aidd-refine:01-brainstorm`, dont le brief reste dans la conversation.
 
-`/aidd-pm:04-spec` écrit une spec brouillon, `/aidd-refine:03-shadow-areas` en relève les zones d'ombre, puis chaque tour pose ses questions à l'utilisateur et attend la réponse. Les tours s'arrêtent à zéro `- TBD:` et un rapport `status: clean`, ou quand l'utilisateur clôt ; les questions encore ouvertes vont dans la section Open Questions de l'issue, qui n'est alors pas prête à planifier. La spec reste `draft`.
+`/aidd-pm:04-spec` écrit une spec brouillon, `/aidd-refine:03-shadow-areas` en relève les zones d'ombre, puis chaque tour pose au plus trois questions à l'utilisateur et attend la réponse : les contradictions du rapport d'abord, puis les `- TBD:`, puis les autres zones ouvertes. Une question que le brief ou une réponse précédente tranche déjà n'est pas posée. Les tours s'arrêtent à zéro `- TBD:` et un rapport `status: clean`, ou quand l'utilisateur clôt ; les questions encore ouvertes vont dans la section Open Questions de l'issue, qui n'est alors pas prête à planifier. La spec reste `draft`.
 
 L'issue est rendue depuis le gabarit `assets/issue-contract.md` : ce que le changement doit atteindre, jamais comment. Avant toute écriture, `delve` montre le titre, le corps, les doublons possibles, l'opération GitHub exacte et la suppression des brouillons, puis attend un accord explicite. Après l'écriture, la spec et le rapport de zones d'ombre sont supprimés : l'issue est la seule autorité.
 
