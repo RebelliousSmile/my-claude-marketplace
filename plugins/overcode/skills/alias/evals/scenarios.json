@@ -1,23 +1,35 @@
 [
   {
     "prompt": "plan and challenge this feature",
-    "expect_action": "rechallenge"
+    "expect_action": "ground"
   },
   {
     "prompt": "alias rechallenge",
-    "expect_action": "rechallenge"
+    "expect_action": "ground"
   },
   {
     "prompt": "rechallenge",
-    "expect_action": "rechallenge"
+    "expect_action": "ground"
   },
   {
-    "prompt": "plan then challenge in a loop",
-    "expect_action": "rechallenge"
+    "prompt": "ground",
+    "expect_action": "ground"
   },
   {
-    "prompt": "challenge the plan until clean",
-    "expect_action": "rechallenge"
+    "prompt": "alias ground",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "ground #12",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "valide le plan de l'issue 12 contre le code",
+    "expect_action": "ground"
+  },
+  {
+    "prompt": "rechallenge #12",
+    "expect_action": "ground"
   },
   {
     "prompt": "end task",

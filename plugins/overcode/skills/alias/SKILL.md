@@ -25,7 +25,7 @@ Expands a short command into a well-crafted, pre-authored prompt that chains aid
 
 | #   | Action        | Role                                                                           | Input                        |
 | --- | ------------- | ------------------------------------------------------------------------------ | ---------------------------- |
-| 01  | `rechallenge` | Plan the current task, then challenge until 0 deal-breakers and 0 suggestions  | current task in context      |
+| 01  | `ground`      | Issue → plan → challenge against the issue and the current code, until a round finds no deal-breaker (5 rounds at most) | `#N`, else the current task in context |
 | 02  | `endtask`     | Commit → resolve implemented plan directory → learn (auto) → merge/push → changelog → push tags → close issue → safe worktree/branch cleanup | current branch + optional issue number |
 | 03  | `bump-plugin` | Bump version + description across plugin.json and marketplace.json → verify → commit → push | plugin name + version or bump type |
 | 04  | `previously`  | Documentary catch-up — previous conversations + `aidd_docs/` movement + git state, no build and no audit | optional depth (commit count or duration like 7d), `--backlog <file.md>`, and optional `--milestone`/`--ml <title>` |
@@ -39,7 +39,8 @@ Expands a short command into a well-crafted, pre-authored prompt that chains aid
 
 Trigger-to-action mapping:
 
-- "plan and challenge", "plan then challenge", "alias rechallenge", "rechallenge", "challenge the plan in a loop", "plan with challenge" → `rechallenge`
+- "ground", "alias ground", "ground #<n>", "valide le plan de l'issue <n> contre le code", "plan and challenge", "plan then challenge", "plan with challenge" → `ground`
+- "rechallenge", "alias rechallenge", "rechallenge #<n>" → `ground` (former name, removed in 7.0.0)
 - "end task", "close task", "endtask", "alias endtask", "commit and release", "wrap up this task", "finish the task", "end plan", "close plan", "endplan", "merge the plan branch", "archive the plan", "finish the plan branch" → `endtask`
 - "bump plugin", "release plugin", "bump-plugin", "alias bump-plugin", "monter en version", "bumper le plugin", "release <plugin>" → `bump-plugin`
 - "where are we in the project", "catch me up", "what's the current project state", "project snapshot", "previously", "alias previously" → `previously`

@@ -15,6 +15,12 @@
 
 ### Changed
 
+- **`alias rechallenge` devient `ground`.** Il part d'une issue (`#N`, lue par `aidd-pm:01-ticket-info`)
+  et refuse celle qui n'est pas prête à planifier (Target ou Done-when absent, TBD restant) en
+  proposant `delve`. Le plan est challengé contre l'issue et le code courant : un deal-breaker sur le
+  code exige sa commande et sa sortie. Fin du critère « 0 deal-breaker et 0 suggestion » : arrêt au
+  premier tour sans deal-breaker, les suggestions dans le périmètre sont appliquées sans relancer de
+  tour, plafond de 5 tours. « rechallenge » reste un déclencheur de `ground` jusqu'à la 7.0.0.
 - **Garde de délégation étendue à `alias`.** `aidd-delegation.mjs` lit aussi la skill `alias` ;
   `aidd-dev:02-implement`, qu'`endtask` cite, entre au contrat (2.6.0).
 

@@ -191,6 +191,7 @@ function validateRoutes(problems) {
     ['plugins/overcode/skills/foresee/actions/02-analyze-code.md', ['aidd-dev:04-audit', 'architecture', 'code-quality', 'tests']],
     ['plugins/overcode/skills/foresee/actions/03-analyze-dep.md', ['aidd-dev:04-audit', 'dependencies', 'five dependencies']],
     ['plugins/overcode/skills/foresee/actions/04-analyze-resilience.md', ['aidd-refine:03-shadow-areas', 'aidd-refine:02-challenge', 'aidd-dev:04-audit', 'architecture', 'tests', 'at most three']],
+    ['plugins/overcode/skills/alias/actions/01-ground.md', ['aidd-pm:01-ticket-info', 'aidd-dev:01-plan', 'aidd-refine:02-challenge', 'Assumptions check', '5 rounds']],
     ['plugins/overcode/skills/alias/actions/09-delve.md', ['aidd-pm:01-ticket-info', 'aidd-pm:04-spec', 'aidd-pm:09-defect', 'aidd-refine:01-brainstorm', 'aidd-refine:03-shadow-areas', 'never set or offer `locked`']],
     ['plugins/overcode/skills/taste/actions/01-assess-doc.md', ['aidd-refine:04-fact-check', '--limit 25']],
     ['plugins/overcode/skills/taste/actions/02-assess-code.md', ['aidd-dev:04-audit', 'aidd-dev:03-assert', 'consent: required']],

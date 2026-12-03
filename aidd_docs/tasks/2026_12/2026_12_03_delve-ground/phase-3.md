@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: `ground`, ex-`rechallenge`
@@ -14,8 +14,8 @@ status: pending
             └── alias/
                 ├── SKILL.md ✏️
                 ├── actions/
-                │   ├── 01-ground.md ✅
-                │   └── 01-rechallenge.md ❌
+                │   ├── 01-ground.md ✅  (git mv de 01-rechallenge.md, réécrit)
+                │   └── (01-rechallenge.md supprimé par le git mv)
                 └── evals/
                     └── scenarios.json ✏️
 ```
