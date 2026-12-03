@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [6.4.1] — 2026-12-03
+
+### Changed
+
+- **`alias delve` : tours bornés.** Au plus trois questions par tour, les contradictions du rapport de
+  zones d'ombre d'abord, puis les `- TBD:`, puis les autres zones ouvertes. Une question que le brief
+  ou une réponse précédente tranche déjà n'est pas posée, et tout ce que le brief tranche entre dans
+  la spec.
+
 ## [6.4.0] — 2026-12-03
 
 ### Added
