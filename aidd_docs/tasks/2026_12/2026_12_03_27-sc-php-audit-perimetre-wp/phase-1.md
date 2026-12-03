@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 ---
 
 # Instruction: spec de régression — fixtures `wp-scope` et suite qui échoue aujourd'hui
