@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **`endtask` : apprentissages validés par un sous-agent.** `10-learn` attend désormais une décision
+  par ligne ; un sous-agent validateur la donne à la place de l'utilisateur (lesson appuyée par son
+  passage, durable, non couverte ; règle seulement si elle contraint les tâches suivantes). Une ligne
+  qui exige une information absente de la source est écartée et signalée. Le rapport compte les
+  apprentissages écrits et écartés ; `learn.md` doit consigner l'exécution.
+
 ## [6.3.1] — 2026-12-02
 
 ### Fixed
