@@ -8,7 +8,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnemen
 
 ### Changed
 
-- `overcode:alias delve` : les réponses de principe de l’utilisateur (`delve-answers.md`) puis les recommandations sont appliquées sans interrompre ; le reste est présenté en une seule grille, et `ok` n’accepte aucune question sensible ou sans recommandation nette (`overcode`, version non encore montée).
+- `overcode:alias delve` : les réponses de principe de l’utilisateur (`delve-answers.md`) puis les recommandations sont appliquées sans interrompre ; le reste est présenté en une seule grille, et `ok` n’accepte aucune question sensible ou sans recommandation nette (`overcode` 6.5.0).
 
 ## [4.11.0] - 2026-12-04
 
