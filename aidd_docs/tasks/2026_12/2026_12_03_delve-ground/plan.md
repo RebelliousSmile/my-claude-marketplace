@@ -1,6 +1,6 @@
 ---
 objective: "Deux alias en chaîne : `delve` transforme un sujet mûr (conversation ou issue existante) en issue au format contrat, sans TBD ni zone d'ombre ouverte ; `ground` part de cette issue, planifie et challenge le plan contre l'issue et contre le code courant, avec un arrêt qui converge."
-status: in-progress
+status: implemented
 ---
 
 # Plan: alias `delve` et `ground`, ex-`rechallenge`

@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 
 # Instruction: essai réel sur 2 ou 3 issues
@@ -34,6 +34,7 @@ status: in-progress
 > Les tailles doivent mettre l'hypothèse à l'épreuve.
 
 1. Proposer 2 ou 3 issues candidates (ouvertes ou sujets mûrs) avec leur taille estimée en phases ; l'utilisateur choisit. La grosse est comparable au plan #11.
+2. Clôture sans grosse issue, avec l'accord de l'utilisateur le 2026-12-04 : l'exigence « dont une grosse comparable au plan #11 » est abandonnée, faute d'issue de cette taille. Le critère d'acceptation 1 n'est pas tenu.
 
 ### `2)` Essai
 
@@ -59,6 +60,9 @@ status: in-progress
 18. #29, `ground`, tour 1 : 2 deal-breakers, tous deux dans la règle « produit par PHP » des Decisions. (a) « tout segment PHP après l'en-tête » est marqué non vérifié : un pattern écrit par `echo` dans le segment de l'en-tête, sans `?>`, n'a que ce segment et aucun HTML, donc ni contrôlé ni signalé, contre le Done-when « la sortie la marque non vérifiée » ; corrigé en « tout code PHP, commentaires et syntaxe de contrôle exclus », fixture `php-entete.php`. (b) « une imbrication en échec devient non vérifiée quand le fichier a une branche `else` » : un délimiteur réellement non fermé à côté d'un `else` sans rapport ne donnait aucun constat, et la liste attendue de la phase 1 passait quand même ; corrigé en « seulement quand un délimiteur `wp:` est dans une branche ou dans un segment PHP », fixture `non-ferme-else.php`. Preuves : lignes de `plan.md`, aucune commande, le script n'existant pas encore. 2 suggestions appliquées : message propre au script sur une ligne et `|` échappé (`node -e` sur `JSON.parse` rend un message avec saut de ligne et `|`), ligne 1 pour un en-tête absent ; `FSE lint: not run — scope empty` dans le message d'arrêt de #27. 1 To decide : le linter rendra en erreur un formulaire ou un pattern `Inserter: no` en `wp:html`, que `fse-patterns.md:30-37` déclare conformes ; recommandation : garder la lettre de l'issue.
 19. #29, `ground`, tour 2 : 0 deal-breaker ; 1 suggestion appliquée (le Setup de la preuve réelle copie les deux fixtures) ; 0 To decide. Aucun deal-breaker contre l'issue. Arrêt : premier tour sans deal-breaker. Plan : `aidd_docs/tasks/2026_12/2026_12_03_29-sc-php-audit-fse-lint/` (3 phases), challenge dans `challenge.md`. Note hors périmètre : `fse-patterns.md:83-84` dit que le dernier slug enregistré gagne, `block-patterns.php:428-447` saute le second.
 20. #29, après l'arrêt de `ground` : l'utilisateur a accepté la recommandation sur le To decide du tour 1 (« ok ») : la lettre de l'issue est gardée, un formulaire ou un pattern `Inserter: no` en `wp:html` donne un constat. Plan inchangé hors la raison inscrite dans ses Decisions ; issue inchangée.
+21. Quatrième essai, issue d'un autre dépôt, hors Marketplace (seuls les chiffres et la nature des défauts sont reportés ici), `delve` : issue étiquetée `bug`, d'où une question de routage préalable (`delve` ou `09-defect` ; `delve` choisi), qui rejoint 10(c) ; brainstorm non déclenché ; 2 TBD au brouillon, 0 restant ; 2 tours. Zones ouvertes : 4 au tour 1 (la contradiction d'abord, puis les deux TBD : premier tour d'essai à suivre l'ordre de 6(c)), 3 au tour 2, fin `clean`. Version de `delve` antérieure à la grille de questions. Issue réécrite en contrat après accord, brouillons supprimés.
+22. Quatrième essai, `ground`, tour 1 : 1 deal-breaker, prouvé par commande : un `wp eval` rend `unslash_identique=NON`, `wp_insert_post` retirant un niveau d'antislash ; une page aurait été créée avec un contenu altéré. 1 To decide (la preuve d'un critère n'était pas vérifiable en HTTP) et des suggestions appliquées. Tour 2 : 0 deal-breaker, suggestions appliquées, dont les points d'une relecture indépendante de `01-plan` lancée avant le tour 1 mais intégrée au tour 2. Arrêt : premier tour sans deal-breaker. Aucun deal-breaker contre l'issue, issue inchangée. Challenge conduit par l'auteur du plan. Plan : 3 phases, 261 lignes ; commit de code : 9 fichiers, +249/−11.
+23. Quatrième essai, à l'implémentation : plan implémenté, vérifié en production, issue fermée ; un critère d'intégration non tenu, hors périmètre, accepté par l'utilisateur. Limites de `ground` observées : (a) une vérification classée « Holds » au tour 1 était incomplète (une recherche de contenu existant trouvait les brouillons, mais aussi les fichiers joints) ; (b) défaut non vu : en simulation, une page créée gardait une adresse locale ; (c) un échec laissant le site indisponible avait été classé en simple suggestion ; (d) la relecture indépendante a trouvé deux étapes de test impossibles à jouer que le tour 1 n'avait pas relevées.
 
 ### `3)` Verdict
 
@@ -72,6 +76,9 @@ status: in-progress
 6. Global : **non réfutée à ce stade, pas encore jugeable**. Aucune des trois issues n'a atteint le plafond (2 tours au plus). Mais `brainstorm.md` demande « une grosse comparable au plan #11, avant de juger », et le critère 1 de la tâche `1)` n'est pas rempli : les trois plans font 196 à 309 lignes, contre 1694 pour le plan #11. Aucune issue ouverte au 2026-12-03 n'est de cette taille (#27 à #30).
 7. Comparaison avec le plan #11 : sa borne comparable n'est pas 44 itérations mais 19, première itération à 0 deal-breaker, contre 1 à 2 tours ici, à des tailles différentes. Son journal montre en outre que des deal-breakers sont sortis après cette itération 19 : un tour à 0 mesure l'arrêt, pas l'absence de défaut.
 8. Limites de la mesure : (a) chaque challenge a été conduit par l'agent qui a écrit le plan ; (b) le contrôle de `01-plan`, avant le tour 1, a relevé 26 défauts (4, 12, 10) contre 3 deal-breakers pour `ground` (0, 1, 2) : la convergence rapide ne peut pas être attribuée à la seule issue propre ; (c) aucun des trois plans n'est implémenté, leur justesse n'est pas mesurée ; (d) `delve` a été modifié pendant l'essai (items 4 et 6) et a pris 4, 10 et 4 tours, contre 2 à 3 estimés.
+9. Quatrième essai, `ground` en 2 tours, 1 deal-breaker prouvé par commande (item 22 de la tâche `2)`) : **tient**, avec les limites de son item 23.
+10. Bilan sur quatre issues : trois tiennent (#27, #29, la quatrième), une non concluante (#28), aucune réfutée. L'hypothèse est **non réfutée, et non éprouvée sur une grosse issue** : les quatre plans font entre 196 et 309 lignes, contre 1694 pour le plan #11. La condition de `brainstorm.md` sur la grosse issue n'est pas remplie ; elle est abandonnée (item 2 de la tâche `1)`), pas satisfaite.
+11. Limite 8(c) à la clôture : les plans #27, #28 et #29 sont depuis passés à `implemented`, et le quatrième est implémenté (item 23). Leur justesse n'a pas été mesurée de façon comparable : les `run.md` des trois premiers ne comptent pas les défauts de plan trouvés à l'implémentation.
 
 ## Test acceptance criteria
 
