@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Version courante | 0.18.0 |
+| Version courante | 0.19.0 |
 | Dernière release | 2026-12-04 |
 
 ## Skills disponibles

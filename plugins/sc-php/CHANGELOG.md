@@ -1,5 +1,16 @@
 # Changelog — sc-php
 
+## [0.19.0] — 2026-12-04
+
+### Added
+
+- `audit` : sur un projet WordPress, linter déterministe en lecture seule des `patterns/**/*.php` des thèmes retenus (`skills/audit/tools/fse-lint.mjs`, Node requis, rien n'est écrit dans le projet) — en-têtes, slug, délimiteurs de blocs, JSON d'attributs, texte dans un `wp:html`, `li` nu dans un `wp:list` ; les constats vont au rapport d'audit, leur nombre et les parties non vérifiées au reçu (#29).
+- Suite behave `fse-lint` et test `tools/eval/sc-php-fse-lint.mjs`, lancé par `pnpm test`.
+
+### Changed
+
+- Le pivot `wordpress/fse-patterns.md` décrit le contrôle de `audit` à côté du hook de projet de `design-bridge`.
+
 ## [0.18.0] — 2026-12-04
 
 ### Added
