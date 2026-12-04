@@ -4,6 +4,12 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.12.0] - 2026-12-04
+
+### Changed
+
+- `overcode:alias delve` : les réponses de principe de l’utilisateur (`delve-answers.md`) puis les recommandations sont appliquées sans interrompre ; le reste est présenté en une seule grille, et `ok` n’accepte aucune question sensible ou sans recommandation nette (`overcode`, version non encore montée).
+
 ## [4.11.0] - 2026-12-04
 
 ### Added
