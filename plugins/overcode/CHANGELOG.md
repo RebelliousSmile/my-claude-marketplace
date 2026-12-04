@@ -2,6 +2,16 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [6.6.0] — 2026-12-04
+
+### Changed
+
+- **`alias debrief` : axe tokens suivant `aidd-telemetry` 0.6.0.** La skill attendue est `01-usage`,
+  le consentement se lit par `aidd telemetry status`, et deux rapports en version 2 (par modèle, par
+  agent) remplacent `read` et le rapport en version 15. Sur un périmètre projet, ils sont limités au
+  dépôt courant. Les découpages par étape et par prompt n’existent plus. Un CLI plus ancien donne
+  désormais « indisponible » au lieu de chiffres.
+
 ## [6.5.0] — 2026-12-04
 
 ### Changed
