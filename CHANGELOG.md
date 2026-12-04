@@ -4,6 +4,12 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.11.0] - 2026-12-04
+
+### Added
+
+- `sc-php` : le pivot FSE signale le texte produit par PHP dans un `wp:html`, les chiffres d’état écrits en dur dans un pattern et le PHP mal échappé dans le JSON d’attributs d’un bloc (#28, `sc-php` 0.20.0).
+
 ## [4.10.0] - 2026-12-04
 
 ### Added
