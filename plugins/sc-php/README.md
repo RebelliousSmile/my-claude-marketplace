@@ -8,6 +8,7 @@ Détecte la stack du projet et charge à la demande les pivots de capacité appl
 
 | Skill | Déclencheur | Description |
 |---|---|---|
+| `setup` | `/sc-php:setup` | Crée de zéro un projet WordPress (thème FSE et plugin), Laravel ou Symfony avec des conteneurs locaux gardés ; s'arrête sur un projet déjà configuré, et la livraison facultative passe par `cd` |
 | `sniff` | `/sc-php:sniff` | Détecte la stack depuis `composer.json` et des sentinelles, installe/met à jour uniquement les règles pertinentes |
 | `audit` | `/sc-php:audit [--scope <éléments>]` | Détecte la stack via sniff puis invoque `aidd-dev:04-audit` (`code-quality`) avec les pivots applicables, sur le [périmètre retenu](#wordpress) pour WordPress, après un [linter de patterns FSE](#wordpress) en lecture seule (Node requis) ; le rapport AIDD reste autoritatif |
 | `improve` | `/sc-php:improve` | Analyse le code PHP — opportunités de design patterns, idiomes du langage, plan d'amélioration |
