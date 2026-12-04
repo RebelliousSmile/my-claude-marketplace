@@ -20,21 +20,50 @@ carries a `theme.json` or a `patterns/*.php`.
   placed inside `wp:html` is effectively code-only, defeating the purpose of a pattern the
   client is meant to edit.
 - Look for: a pattern whose copy sits inside `<!-- wp:html --> … </… > <!-- /wp:html -->`
-  (text nodes between tags), rather than in `wp:paragraph` / `wp:heading` / `wp:list` /
-  `wp:button`. Worst case: a whole content composition (callout, CTA, comparison table)
-  authored as one `wp:html` blob.
+  rather than in `wp:paragraph` / `wp:heading` / `wp:list` / `wp:button`. Copy counts however
+  it gets there: written between the tags, or
+  text output by PHP — a translation or escaping call (`esc_html__()`, `esc_html_e()`, `__()`),
+  a loop over a PHP array — interface strings such as a button label included. Worst case: a
+  whole content composition (callout, CTA, comparison table) authored as one `wp:html` blob.
+- The fault is the `wp:html` wrapper, not the PHP: the same call inside a native block
+  (`wp:heading`, `wp:paragraph`…) is the expected form, never flagged.
 - Convention: author editable copy in **native RichText blocks**. Reserve `wp:html` for
   structural/decorative markup that carries *no* editable copy (an inline SVG icon, a CSS
   grid wrapper). For content/article patterns (the ones a non-dev edits), use **no
   `wp:html` at all** — every text-bearing node is a native block.
 - Carve-outs (not violations):
   - **Forms.** WP core has no form/input block, so `<form>`/`<input>`/`<select>` legitimately
-    need raw HTML. Treat the form scaffolding as structural — but still lift the highest-churn
+    need raw HTML. The carve-out covers the form's scaffolding, not its strings: lift the
     copy a client edits (submit-button label, a standalone consent/intro sentence) to native
-    `wp:button` / `wp:paragraph` where practical.
+    `wp:button` / `wp:paragraph` where the form allows it.
   - **Reference / non-inserter patterns.** A pattern marked `Inserter: no` (design-system
     showcases, code-only previews) is not client-edited — exempt it from the native-blocks
     rule. Scope this rule to inserter-visible, content-bearing patterns.
+
+#### A figure describing a changing state is computed, never hardcoded
+
+- A statistic, counter or total frozen in a pattern drifts as soon as the content changes.
+  Computing it in the pattern's PHP does not help: an inserted pattern is a copy of the output.
+- Look for: such a figure hardcoded in the markup or in the pattern's PHP data, whether or not
+  anything promises to update it.
+- Convention: compute it at render time — a block bindings source registered with
+  `register_block_bindings_source()` (WP ≥ 6.5) whose callback computes the value, or a
+  dynamic block (see `wordpress/ssr.md` « Compute counts/aggregates server-side, never
+  hardcode »).
+- When the `Description` header, a comment or the pattern's documentation promises that editors
+  keep the figure up to date, report that contradiction too.
+- A number that describes no state — a year, a step number, a version number — is not such a
+  figure: never flag it, not even as a magic number.
+
+#### PHP inside attribute JSON is encoded as JSON
+
+- A block comment's attributes are JSON: `esc_attr()` and `esc_html()` escape for HTML, not
+  for it, and a value that breaks the string or the comment invalidates the block.
+- Look for: an attribute value written by PHP raw or through a non-JSON escaper — badly escaped
+  for JSON, even when today's value renders valid; `wp_json_encode()` between quotes, which
+  doubles them. `wp_json_encode()` without surrounding quotes is correct.
+- Convention: build the attributes as a PHP array and write the whole object with
+  `serialize_block_attributes()`, which also escapes `--`, `<` and `>`.
 
 #### Native conversion must neutralize WP layout injection (else the render drifts)
 
@@ -92,6 +121,9 @@ carries a `theme.json` or a `patterns/*.php`.
   that doesn't parse, a `wp:name` that isn't a registered block.
 - Convention: balanced/properly-nested delimiters, parseable attribute JSON, real block
   names.
+- A block comment containing `<?php … ?>` is judged on its rendered form: each PHP segment
+  stands for what it emits, a value or the whole object. A comment valid once rendered is never
+  "invalid JSON" nor an unmatched delimiter; its escaping is judged by the rule above.
 - Soft (not "invalid content"): a `wp:list` whose `<li>` children are bare (no inner
   `wp:list-item` blocks) is a registered core **deprecation** — it auto-migrates and is NOT
   flagged invalid, so grade it a consistency nit, not an error. Normalize to `wp:list-item`
@@ -100,5 +132,6 @@ carries a `theme.json` or a `patterns/*.php`.
 > Deterministic counterpart: `sc-php:audit` runs its own read-only check
 > (`skills/audit/tools/fse-lint.mjs`) of headers, slugs, block delimiters, attribute JSON,
 > text in `wp:html` and bare lists; it applies none of the carve-outs above, which belong to
-> this review. A project gate wired into pre-commit is a separate path: `design:enforce` →
-> `sc-php:design-bridge` (`01-realize-lint`).
+> this review. It never judges what PHP produces: every text or attribute value PHP outputs
+> is left to this review, whatever the check reported on that file. A project gate wired into
+> pre-commit is a separate path: `design:enforce` → `sc-php:design-bridge` (`01-realize-lint`).

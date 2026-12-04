@@ -45,3 +45,5 @@ Le run se joue donc en deux passes d'agents neufs : la suite entière, puis, apr
 ## Un critère « X n'est pas lancé » passe à vide
 
 Établi le 2026-12-04 (#29). Tant que la cible ne connaît pas X, « X n'est pas lancé » est vrai sans rien prouver : seul le motif écrit dans la sortie discrimine, c'est lui que le Pass criteria doit exiger.
+
+Même piège pour un refus « aucun constat », sans motif à exiger : la suite ne le compte PASS que si les positifs du même motif sont PASS dans le même run, sinon N/A (#28).

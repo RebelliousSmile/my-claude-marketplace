@@ -25,6 +25,10 @@ const required = {
     'preuve **statique**', 'sans nouvelle règle `pivotReports`'],
   'plugins/design/adapters/measure/measure.py': [
     'ownership_failures', 'ownership_unrealized', '_owner_is_expected'],
+  'plugins/sc-php/skills/sniff/references/capabilities/wordpress/fse-patterns.md': [
+    'text output by PHP', 'A figure describing a changing state is computed',
+    'not even as a magic number', 'serialize_block_attributes()', 'judged on its rendered form',
+    'It never judges what PHP produces'],
 };
 for (const [path, needles] of Object.entries(required)) {
   const body = read(path);
