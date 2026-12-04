@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- README : les captures d’écran des guides et la commande `captures` y figurent. Aucun changement de code.
+
 ## 0.6.1
 
 - Republication de 0.6.0 : le cache installé sous ce numéro était un instantané antérieur du travail en cours (couverture et en-tête portant le titre du premier chapitre, p. ex. « Prise en main »). Réinstaller le plugin pour obtenir le moteur courant ; aucun changement de code par rapport à 0.6.0.
