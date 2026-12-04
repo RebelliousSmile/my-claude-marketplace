@@ -10,17 +10,20 @@ Orchestrate a PHP code quality review: detect applicable pivots, load them from 
 
 ## Process
 
-### Step 1 — Detect stack (invoke 01-scan only)
+### Step 1 — Detect stack and scope (invoke 01-scan only)
 
-Run sniff `01-scan` on the project to detect the stack and obtain the pivot manifeste.
+Run sniff `01-scan` on the project, with caller `audit` and, when `--scope <element>[,<element>…]` is passed (elements relative to `wp-content/`), that list, to detect the stack and obtain the pivot manifeste.
 
 **Important**: invoke `01-scan` only — do not invoke `02-install-pivots`. Audit never triggers side effects.
 
 Output: pivot manifeste listing applicable capability reference paths (e.g. `php/solid.md`, `data/eloquent.md`, `testing/bruno.md`, etc.)
 
-If `composer.json` / `artisan` / `bin/console` / `wp-config.php` are all absent, abort with:
+When the scan aborts for lack of a PHP project, relay its message and stop.
+
+When `--scope` is passed and the scan output has no `WordPress scope` block, stop, without delegation:
 ```
-❌ sc-php audit — no PHP project detected. Run from the project root.
+❌ sc-php audit — --scope needs a wp-content/ directory
+Run /sc-php:audit without --scope.
 ```
 
 ### Step 2 — Load capability pivots
@@ -36,7 +39,7 @@ Example: for `data/eloquent.md` → read `${SC_PHP_PLUGIN_ROOT}/skills/sniff/ref
 Collect all loaded pivot contents into an acceptance criteria document. Structure it as:
 
 ```
-PHP Code Quality Criteria — sc-php 0.4.0
+PHP Code Quality Criteria — sc-php
 
 ## PHP SOLID violations
 <content of php/solid.md>
@@ -61,12 +64,19 @@ PHP Code Quality Criteria — sc-php 0.4.0
 From the `01-scan` output, identify PHP source directories:
 - Laravel: `app/Http/Controllers/`, `app/Models/`, `app/Services/`, `app/Repositories/`
 - Symfony: `src/Controller/`, `src/Entity/`, `src/Service/`, `src/Repository/`
-- WordPress: `wp-content/themes/`, `wp-content/plugins/`
+- WordPress: each element retained by the scan's `WordPress scope` block, under its path (`wp-content/themes/<slug>/`, `wp-content/plugins/<slug>/` or `wp-content/plugins/<file>.php`, `wp-content/mu-plugins/<entry>`), with no other WordPress or Generic target; without a block, the Generic rule
 - PrestaShop: project modules (`modules/<prefix>_*/`), `override/`, the child theme — never core, stock theme or marketplace modules
 - Generic: check `composer.json` `autoload.psr-4` for custom source roots
 - Always exclude: `vendor/`
 
 These form the `review_target` for the AIDD audit.
+
+On `WordPress scope: empty` with no other framework target, stop here, without delegation:
+```
+❌ sc-php audit — nothing to audit in wp-content/
+<the scan's WordPress scope block>
+Name what to audit: /sc-php:audit --scope <element>[,<element>…]
+```
 
 ### Step 4 — Delegate to aidd-dev:04-audit
 
@@ -74,12 +84,13 @@ Resolve `aidd-dev:04-audit` from the host's available-skills catalogue and read 
 `SKILL.md`. Invoke its `code-quality` pillar with:
 
 - the PHP review targets identified in Step 3 as the audit scope;
+  With a `WordPress scope` block, `code-quality` takes one directory or glob: pass one brace glob naming every target, directories ending in `/**` (`wp-content/{themes/<slug>/**,plugins/<slug>/**,plugins/<file>.php,mu-plugins/<file>.php,mu-plugins/<directory>/**}`); a single target is passed as its Step 3 path, without braces or `/**`. The report's `Scope` line quotes that value as passed;
+- an instruction to exclude every `vendor/` directory under that scope;
 - the capability pivots loaded in Step 2 as supplementary, stack-specific lenses;
 - an instruction that every loaded pivot be accounted for either by a concrete finding, a
   "reviewed — no finding" coverage note, or an "unscannable" coverage note with its reason.
 
-Preserve the AIDD audit's own report schema and artifact path. Do not spawn the retired
-Do not introduce a retired reviewer agent type or impose a second scoring rubric on the delegated report.
+Preserve the AIDD audit's own report schema and artifact path. Do not introduce a retired reviewer agent type or impose a second scoring rubric on the delegated report.
 
 If the package, canonical skill, or `code-quality` pillar is unavailable, stop the delegation,
 name the missing capability, and return no substitute generic audit.
@@ -97,6 +108,7 @@ copy the report into a competing local report format.
 
 Pivots loaded: <n>
 Review scope: app/Http/Controllers/, app/Models/, app/Services/
+<the scan's WordPress scope block, verbatim, when it has one>
 Delegated to: aidd-dev:04-audit / code-quality
 Artifact: <aidd_docs/tasks/.../code-quality.md>
 

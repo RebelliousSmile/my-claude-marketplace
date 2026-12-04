@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: `sniff/01-scan` — périmètre WordPress, signal FSE sur les thèmes retenus, mode appelant

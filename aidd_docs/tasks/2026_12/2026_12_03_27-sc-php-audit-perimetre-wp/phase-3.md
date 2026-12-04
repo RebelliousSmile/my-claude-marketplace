@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: `audit` — arrêt relayé, argument `--scope`, cibles et reçu, documentation, contrôles

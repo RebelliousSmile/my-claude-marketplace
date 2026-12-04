@@ -10,8 +10,8 @@ Standalone pivot. Conventions for **static FSE block patterns** — the `pattern
 files a block theme registers (header-based auto-registration). Scope is *authoring
 correctness and client editability*, not the design vocabulary (closed token/class set —
 handled by the design contract / `sc-php:design-bridge`) and not dynamic render blocks
-(see `wordpress/ssr.md`). Loaded at audit time when a block theme with a `patterns/`
-directory is detected.
+(see `wordpress/ssr.md`). Loaded at audit time when a theme in scope, or its parent,
+carries a `theme.json` or a `patterns/*.php`.
 
 #### Client-editable text lives in native blocks, never trapped in `wp:html`
 

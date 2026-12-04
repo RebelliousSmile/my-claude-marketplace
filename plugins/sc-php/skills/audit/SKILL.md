@@ -24,7 +24,7 @@ PHP code quality audit — detects applicable pivots via sniff and delegates to 
 
 | # | Action | Role | Input |
 |---|--------|------|-------|
-| 01 | `audit` | Detect stack → load pivots → invoke aidd-dev:04-audit (code-quality) | project path |
+| 01 | `audit` | Detect stack → load pivots → invoke aidd-dev:04-audit (code-quality) | project path `[--scope <element>[,<element>…]]`, elements relative to `wp-content/` |
 
 ## Default flow
 

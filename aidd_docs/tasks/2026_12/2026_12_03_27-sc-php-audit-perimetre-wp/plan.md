@@ -1,6 +1,6 @@
 ---
 objective: "Sur un projet WordPress sans wp-config.php, avec thèmes du cœur et plugins tiers, /sc-php:audit reconnaît WordPress, n'audite que le code du projet, écrit ce périmètre dans son reçu et ne charge le pivot FSE que si un thème retenu est un thème de bloc (issue #27)."
-status: in-progress
+status: implemented
 ---
 
 # Plan: sc-php:audit — périmètre et détection WordPress
