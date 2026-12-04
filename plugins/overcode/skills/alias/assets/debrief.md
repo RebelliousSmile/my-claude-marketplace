@@ -34,10 +34,10 @@ by `--focus`, remove this instruction, and leave no scaffold placeholder in the 
 **Untouched plugins:** `<plugin>` — <installed, never invoked in the window>
 ## Token use
 **Measurement:** `exact via aidd-telemetry` / `partial via aidd-telemetry` / `contextual proxies only — <reason>`
-**Telemetry period:** <yyyy-mm-dd → yyyy-mm-dd, or N/A> · <sessions and requests covered, or coverage limit>
+**Telemetry period:** <yyyy-mm-dd → yyyy-mm-dd, or N/A> · <records covered, or coverage limit>
 | Signal | Measure | Evidence | Interpretation |
 |--------|---------|----------|----------------|
-| <total / cache share / step, prompt, agent, or model hotspot / contextual proxy> | <official figure, or observed count without a token estimate> | <CLI attribution or digest session/date> | <bounded reading from the token-optimization recipe> |
+| <total / counter / model or agent hotspot / contextual proxy> | <official figure, or observed count without a token estimate> | <CLI attribution or digest session/date> | <bounded reading from the token-optimization recipe> |
 ## Recommendations
 1. **<action>** — <evidence: session `<id>` (<yyyy-mm-dd>), <signal>>. <Expected gain.>
 2. **<action>** — <evidence>. <Expected gain.>

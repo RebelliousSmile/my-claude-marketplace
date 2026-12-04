@@ -211,24 +211,24 @@ For `skill-quality`, inspect the skill selected by `--skill`, or at most three c
 
 ### Step 4 — Collect official token telemetry when applicable
 
-Run this step only when no focus is set or `--focus tokens` is selected. Treat plugin availability, project consent, CLI availability, journal coverage, and readable measurements as different states:
+Run this step only when no focus is set or `--focus tokens` is selected. Treat plugin availability, project consent, CLI availability, coverage, and readable figures as different states:
 
-1. `aidd-telemetry:01-cost` must be present in the current available-skill inventory. If it is absent, exact telemetry is `N/A — aidd-telemetry unavailable`.
-2. Read `.aidd/config.json` without changing it. Only `telemetry.enabled: true` authorizes collection for this project. If the file or switch is absent or false, exact telemetry is `N/A — measurement disabled`; never enable it from `debrief`.
-3. Require `aidd --version`. If it does not answer, exact telemetry is `N/A — aidd CLI unavailable`; never install it from `debrief`.
-4. Derive `<from>` and `<to>` from the earliest and latest calendar dates printed by the selected digest. Run exactly once each, in order:
+1. `aidd-telemetry:01-usage` must be present in the current available-skill inventory. If it is absent, exact telemetry is `N/A — aidd-telemetry unavailable`.
+2. Require `timeout 10 aidd telemetry --help`. If `aidd` is not found or the command exits non-zero, exact telemetry is `N/A — aidd CLI unavailable`; never install or update it from `debrief`.
+3. Consent belongs to each clone. With project scope, run `timeout 10 aidd telemetry status`: continue only when it says this clone is measured; otherwise exact telemetry is `N/A — measurement disabled`. Never run `aidd telemetry on`, and never edit git config or `.aidd/config.json`. With global scope, the report holds the clones that consented and no others.
+4. Derive `<from>` and `<to>` from the earliest and latest calendar dates printed by the selected digest; the report reads them as UTC days. Run exactly once each, in order, adding `--repository .` to both with project scope:
 
    ```bash
-   timeout 10 aidd telemetry read
-   timeout 10 aidd telemetry report --from <yyyy-mm-dd> --to <yyyy-mm-dd> --json
+   timeout 10 aidd telemetry report --from <yyyy-mm-dd> --to <yyyy-mm-dd> --axis model --json
+   timeout 10 aidd telemetry report --from <yyyy-mm-dd> --to <yyyy-mm-dd> --axis agent --json
    ```
 
-   Never invoke the cost skill as a sibling action, inspect `aidd_docs/runs/`, read `~/.config/aidd/telemetry/`, or sum transcript counters. The CLI is the only source of exact token figures.
-5. Accept the report only when `cost_report_version` is `15`. Otherwise exact telemetry is `N/A — unsupported cost report version <n>`; do not guess a changed schema. A failed or empty `read`, unreadable sessions, or report error is carried into coverage exactly as the CLI names it. An absent number is unknown, never zero.
+   Never invoke the usage skill as a sibling action, inspect `aidd_docs/runs/`, read the CLI's ledger, or sum transcript counters. The CLI is the only source of exact token figures.
+5. Accept a report only when its `version` is `2`. Otherwise exact telemetry is `N/A — unsupported envelope version <n>`; do not guess a changed schema. A `refused` field or a non-zero exit gives no figure: carry the CLI's message into coverage. `coverage.records` of `0` means no call is recorded for the period, not zero consumption. Telemetry is `partial` when any counter has `unknown_records` above `0`, when `coverage.left_out`, `run.not_stored`, `run.unrecognised_shapes` or `run.skipped_ledger_lines` is above `0`, when `run.unreadable_sources` is not empty, when `run.consent_log_damaged` is true, or when the period starts before `run.oldest_transcript_at`. Keep the first report's `run` block: a later report may no longer show what it left out. An absent number is unknown, never zero.
 
 The telemetry report covers its stated calendar period; the process digest covers the selected sessions. When those populations are not proven identical — notably with a count depth or resumed sessions — report both coverages and do not attribute a period total to the selected sessions alone.
 
-Interpret the official `totals`, `by_step`, `by_prompt`, `by_agent`, and `by_model` fields through the bounded principles of the `aidd-context:12-cook` `token-optimization` recipe: measure before recommending; look for task-boundary context reuse, involuntary compaction, repeated instructions, noisy tool output, unnecessary skill/tool activation, unsuitable model routing, and avoidable delegation volume. This is an interpretation rubric, not another measurement source, and `debrief` does not execute the recipe's remediation steps.
+Interpret the official `totals`, `rows`, and `coverage` fields through the bounded principles of the `aidd-context:12-cook` `token-optimization` recipe: measure before recommending; look for task-boundary context reuse, involuntary compaction, repeated instructions, noisy tool output, unnecessary skill/tool activation, unsuitable model routing, and avoidable delegation volume. This is an interpretation rubric, not another measurement source, and `debrief` does not execute the recipe's remediation steps.
 
 ### Step 5 — Analyze the six axes
 
@@ -248,7 +248,7 @@ Work only from the digest, the availability/provenance inventory, the bounded co
 
 **Plugin synergies.** Treat adjacent entries in `skill chains` as candidates only. Call them a recurring workflow when their bounded episodes show the same intent and no issue/task boundary separates them. Three corroborated repetitions with no matching alias make an alias candidate. Report untouched plugins only when their historical availability is proven, and do not frame a domain-irrelevant plugin as missed. Two alternating skills compete only when their contracts claim the same job.
 
-**Tokens.** Lead with the measurement state: `exact via aidd-telemetry`, `partial via aidd-telemetry`, or `contextual proxies only`, with the reason for any limit. With exact or partial telemetry, report total tokens, requests, sessions and cache share when present, then at most three hotspots across step, prompt, agent, or model. Preserve the CLI's attribution labels and unknowns. Cache volume is a distribution, not waste by itself; a high-token skill, prompt, agent, or model is a hotspot to investigate, not proof of inefficiency. Correlate a hotspot with digest evidence only when dates, task boundaries, and episodes align. Without official telemetry, use only compactions, task changes inside one session, repeated reads/invocations, tool-output volume, and correction loops as `contextual proxies`; never estimate a token total or cost from them. Convert supported observations into the smallest applicable recipe action, such as a fresh context at a task boundary, deliberate compaction within the same task, quieter command output, less repeated instruction text, or different model/delegation routing.
+**Tokens.** Lead with the measurement state: `exact via aidd-telemetry`, `partial via aidd-telemetry`, or `contextual proxies only`, with the reason for any limit. With exact or partial telemetry, report input, output, cache read, cache write, `total` and `records` as `totals` holds them, then at most three hotspots across the `model` and `agent` rows. Compute no sum, share, average or cost. The report has no skill, step or prompt axis: say so, never that no skill ran. Preserve the CLI's row kinds, keys and unknowns. Cache volume is a distribution, not waste by itself; a high-token model or agent is a hotspot to investigate, not proof of inefficiency. Correlate a hotspot with digest evidence only when dates, task boundaries, and episodes align. Without official telemetry, use only compactions, task changes inside one session, repeated reads/invocations, tool-output volume, and correction loops as `contextual proxies`; never estimate a token total or cost from them. Convert supported observations into the smallest applicable recipe action, such as a fresh context at a task boundary, deliberate compaction within the same task, quieter command output, less repeated instruction text, or different model/delegation routing.
 
 ### Step 6 — Fill and display
 

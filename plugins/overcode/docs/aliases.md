@@ -103,9 +103,9 @@ Six axes :
 - **Qualité des skills** — jusqu'à trois contrats actifs sont comparés aux épisodes observés. Les changements rédactionnels ou fonctionnels sont réservés aux skills de `my-marketplace` ; une skill externe ne produit qu'un conseil d'invocation, un adaptateur local ou un candidat upstream.
 - **Prompts** — formes récurrentes et reformulations étayées ; l'absence de correction n'est jamais présentée comme une preuve de succès.
 - **Synergies entre plugins** — les chaînes adjacentes ne deviennent des workflows qu'après corroboration de leur intention et de leurs frontières de tâche.
-- **Tokens** — quand `aidd-telemetry:01-cost`, le consentement du projet et la CLI sont disponibles, `debrief` consomme une collecte et un rapport JSON officiels. Sinon, il affiche seulement des proxys contextuels nommés comme tels, sans estimer de total ni de coût. La recette AIDD `token-optimization` fournit la grille d'interprétation, jamais une seconde mesure.
+- **Tokens** — quand `aidd-telemetry:01-usage`, la CLI et le consentement du clone sont disponibles, `debrief` consomme les rapports JSON officiels, par modèle et par agent. Sinon, il affiche seulement des proxys contextuels nommés comme tels, sans estimer de total ni de coût. La recette AIDD `token-optimization` fournit la grille d'interprétation, jamais une seconde mesure.
 
-Deux garde-fous portés par l'action : **un signal vu dans une seule session est une anecdote**, pas un constat — il faut deux sessions pour qu'un motif soit rapporté ; et **chaque recommandation cite sa preuve** (session, date, signal). Une recommandation sans trace est supprimée, pas adoucie. Un volume de cache ou une étape coûteuse reste un point à investiguer, jamais une preuve de gaspillage à lui seul.
+Deux garde-fous portés par l'action : **un signal vu dans une seule session est une anecdote**, pas un constat — il faut deux sessions pour qu'un motif soit rapporté ; et **chaque recommandation cite sa preuve** (session, date, signal). Une recommandation sans trace est supprimée, pas adoucie. Un volume de cache ou un modèle coûteux reste un point à investiguer, jamais une preuve de gaspillage à lui seul.
 
 Lecture seule et bornée : aucune suite de tests, aucun lint, aucune action sœur, jamais un transcript lu en entier ni un corps de résultat d'outil. Seul le digest entre en contexte.
 
