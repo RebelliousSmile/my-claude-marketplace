@@ -16,19 +16,36 @@ Execute the following workflow verbatim.
 
 1. **Source.** `#N`: read it with `/aidd-pm:01-ticket-info`. Otherwise take the subject from the conversation. The subject describes an observed product mismatch: hand it to `/aidd-pm:09-defect`, which writes under its own approval, then stop.
 2. **Intent.** The subject names no verifiable outcome: run `/aidd-refine:01-brainstorm`. When it asks where to keep the brief, answer that it stays in the conversation. The approved brief is the input of the next step.
-3. **Draft.** Run `/aidd-pm:04-spec` build into `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<N|slug>/spec.md`. Keep it `draft`: never set or offer `locked`. An implementation choice the user has already made becomes a Hard constraint; every other one stays for the plan. Every answer the brief settles goes into the spec, so no round asks it again.
+3. **Draft.** Run `/aidd-pm:04-spec` build into `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<N|slug>/spec.md`. Keep it `draft`: never set or offer `locked`. An implementation choice the user has already made becomes a Hard constraint; every other one stays for the plan. Every answer the brief settles goes into the spec, so no grid asks it again.
 4. **Shadow areas.** Run `/aidd-refine:03-shadow-areas` on `spec.md`.
-5. **Round.** Drop each question that the brief or an earlier answer already settles, and each gap that a `- TBD:` already asks. Ask at most three questions: the report's contradictions first, then the spec's `- TBD:` lines, then its other open gaps. Wait for the answer. Pass the answer to `/aidd-pm:04-spec` refine, then rerun step 4; the questions left over are asked again only if the new report still holds them. A question about why the change is wanted goes back to step 2. Stop at no `- TBD:` and a report with `status: clean`, or when the user closes.
-6. **Render.** Write the title and body from `@../assets/issue-contract.md`, out of the spec. Questions left open when the user closed go under Open Questions. On creation, search the open issues for duplicates (`gh issue list --state open --search "<keywords>"`) and show any match.
-7. **Agreement.** Show the title, the body, the labels, the exact operation (`gh issue create`, or `gh issue edit N --body-file <file>` with a reminder that GitHub keeps the previous body in the edit history) and the deletion of `spec.md` and `spec-shadow-report.md`. Wait for an explicit agreement. Refused: no GitHub write, drafts kept, report and stop.
-8. **Write.** Run the agreed operation, then delete the two drafts, and the task folder when it is left empty.
+5. **Standing answers.** Read, when present, the user's `delve-answers.md` (`~/.claude/` on Claude Code, `~/.codex/` on Codex) and the project's `aidd_docs/delve-answers.md`: rows of `| ID | Situation | Answer |`. On the same situation the project row wins. Never create or edit either file.
+6. **Fill.** Collect the open questions: the report's contradictions first, then the spec's `- TBD:` lines, then its other open gaps, including those a delegated skill ends with. Drop each question that the brief or an earlier answer already settles, and each gap that a `- TBD:` already asks. A question about why the change is wanted goes back to step 2. Give each of the others the first class that fits:
+
+   | Class | The question | Answer |
+   | --- | --- | --- |
+   | Apart | has at least one answer that would destroy or overwrite data, change production, spend money or send something outside | left open; the standing or recommended answer is only proposed |
+   | Standing | is covered by a standing row without stretching it | applied, with the row ID |
+   | Recommended | has one answer clearly better on the evidence | applied provisionally |
+   | Open | has no clear recommendation, or hangs on a fact only the user holds | left open |
+
+   Pass the applied answers to `/aidd-pm:04-spec` refine, rerun step 4 and fill again, until a pass applies nothing, or after 5 passes. Ask nothing in between.
+7. **Grid.** Show all the questions in one text message, never through a question tool, which splits them. Numbers stay stable across grids; each line reads alone, in plain words, and says what the answer changes. Three groups, an empty one omitted:
+   - **Applied**: question, answer, standing row ID.
+   - **To confirm**: question, recommended answer.
+   - **Answer each**: Apart and Open questions, with the proposed answer when there is one.
+
+   `ok` accepts the first two groups and nothing else; `<n>: <answer>` changes or answers line `<n>`. Wait for the reply. Pass it to `/aidd-pm:04-spec` refine, rerun step 4 and fill again; a further grid holds only the lines left unanswered, the new questions and those a changed answer reopens. Stop at no `- TBD:`, a report with `status: clean` and no line pending, or when the user closes. On closing, a recommendation the user has not accepted goes back to open.
+8. **Render.** Write the title and body from `@../assets/issue-contract.md`, out of the spec. Questions left open when the user closed go under Open Questions. On creation, search the open issues for duplicates (`gh issue list --state open --search "<keywords>"`) and show any match.
+9. **Agreement.** Show the title, the body, the labels, the exact operation (`gh issue create`, or `gh issue edit N --body-file <file>` with a reminder that GitHub keeps the previous body in the edit history) and the deletion of `spec.md` and `spec-shadow-report.md`. Wait for an explicit agreement. Refused: no GitHub write, drafts kept, report and stop.
+10. **Write.** Run the agreed operation, then delete the two drafts, and the task folder when it is left empty.
 
 ## Report
 
 | Field | Value |
 | --- | --- |
 | Issue | URL |
-| Rounds | number of step-5 rounds |
+| Grids | number of step-7 grids |
+| Standing answers | row IDs applied, or `none` |
 | Brainstorm | ran or not |
 | Open questions left | count, or `0` |
 | Ready to plan | yes when the issue has Target, Done-when and no `- TBD:`; else no |
@@ -36,6 +53,6 @@ Execute the following workflow verbatim.
 
 ## Rules
 
-- Every round waits for a human answer; never answer a question on the user's behalf.
-- No GitHub write and no deletion before the explicit agreement of step 7.
+- Every grid waits for a human reply. Only a standing answer, written by the user, or a recommendation the user accepts settles a question.
+- No GitHub write and no deletion before the explicit agreement of step 9.
 - The brainstorm runs only on an unclear intent and writes no file.

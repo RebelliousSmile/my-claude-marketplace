@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **`alias delve` : une grille au lieu de salves de trois questions.** Les réponses de principe de
+  l'utilisateur (`delve-answers.md`, personnel ou de projet) puis les recommandations sont appliquées
+  sans interrompre ; toutes les questions sont ensuite montrées en une fois. `ok` n'accepte ni une
+  question touchant des données, la production, une dépense ou un envoi extérieur, ni une question
+  sans recommandation nette.
+
 ## [6.4.1] — 2026-12-03
 
 ### Changed
