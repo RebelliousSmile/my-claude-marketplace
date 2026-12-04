@@ -25,6 +25,8 @@ Le signal FSE de sc-php (`theme.json` ou `patterns/*.php`) n'est pas la définit
 
 `skills/audit/tools/fse-lint.mjs` (#29) : script Node sans dépendance, exécuté depuis le plugin (PHP n'est pas supposé présent, rien n'est installé dans le projet), qui n'écrit aucun fichier et rend son résultat sur stdout. Node absent ou script en échec : l'audit continue et dit ce qui n'est pas vérifié. Le script prépare lui-même ses lignes au format `audit-template.md` d'`aidd-dev`, que `code-quality` a pour consigne de recopier telles quelles : un seul rédacteur du rapport. Ses messages de constat sont les siens, jamais repris du moteur (un message de `JSON.parse` peut porter un saut de ligne et un `|`), et `|` est échappé dans la ligne.
 
+`01-audit.md` interdit aux lentilles de refaire les contrôles de `fse-lint.mjs` hors des parties `unverified`, qui ne donnent qu'une ligne par segment PHP. Toute règle sur une forme produite par PHP s'écrit dans le pivot `fse-patterns.md`, dont « Deterministic counterpart » la rend à la revue.
+
 ## Patterns de thème côté WordPress
 
 Relevé dans `wordpress-develop` trunk (#29) : `patterns/` est parcouru à toute profondeur, hors entrées cachées, `CVS`, `node_modules`, `vendor` et `bower_components` ; un fichier sans `Slug` ou sans `Title` n'est pas enregistré ; les en-têtes se lisent dans les 8 premiers Ko ; un thème enfant peut reprendre le slug d'un pattern du parent, le sien l'emporte (ce n'est pas un doublon à signaler). Le signal du pivot FSE (`sniff` Step 4c : `theme.json` ou `patterns/*.php`, du thème ou de son parent) ne descend pas dans les sous-dossiers : sans `theme.json`, un thème dont tous les patterns sont en sous-dossier n'active pas à lui seul le pivot, alors que le linter les vérifie.
