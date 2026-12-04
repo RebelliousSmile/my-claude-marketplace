@@ -4,6 +4,12 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.10.0] - 2026-12-04
+
+### Added
+
+- `sc-php:audit` : sur un projet WordPress, linter déterministe en lecture seule des patterns FSE des thèmes retenus (Node requis) ; constats au rapport, nombre et parties non vérifiées au reçu (#29, `sc-php` 0.19.0).
+
 ## [4.9.0] - 2026-12-04
 
 ### Added
