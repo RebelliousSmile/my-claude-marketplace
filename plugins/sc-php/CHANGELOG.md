@@ -1,5 +1,16 @@
 # Changelog — sc-php
 
+## [0.20.0] — 2026-12-04
+
+### Added
+
+- Pivot `wordpress/fse-patterns.md` : sont signalés le texte produit par PHP dans un `wp:html`, un chiffre décrivant un état qui change écrit en dur dans un pattern (remède : valeur calculée) et une valeur PHP mal échappée dans le JSON d’attributs d’un bloc (remède : `serialize_block_attributes()`) ; années, numéros d’étape, versions et texte traduit dans un bloc natif ne le sont pas (#28).
+- Suite behave `fse-frozen-content`.
+
+### Changed
+
+- Pivot `wordpress/fse-patterns.md` : un commentaire de bloc contenant du PHP se juge sur sa forme rendue, et ce que PHP produit revient à la revue, pas au linter.
+
 ## [0.19.0] — 2026-12-04
 
 ### Added
