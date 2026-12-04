@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: spec de régression — fixtures `fse-lint`, test déterministe et suite qui échouent aujourd'hui

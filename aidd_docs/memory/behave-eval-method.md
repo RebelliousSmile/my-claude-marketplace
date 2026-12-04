@@ -41,3 +41,7 @@ Le run se joue donc en deux passes d'agents neufs : la suite entière, puis, apr
 ## Une fixture sensible à git se rejoue hors de tout dépôt
 
 Établi le 2026-12-04 (#27). Quand la règle testée dépend de l'état git, la fixture lue sur place est toujours suivie par le dépôt du marketplace : elle passe par la branche « git » quoi qu'elle prétende tester. La copier hors de tout dépôt, et faire `git init` sur la copie pour la variante git.
+
+## Un critère « X n'est pas lancé » passe à vide
+
+Établi le 2026-12-04 (#29). Tant que la cible ne connaît pas X, « X n'est pas lancé » est vrai sans rien prouver : seul le motif écrit dans la sortie discrimine, c'est lui que le Pass criteria doit exiger.

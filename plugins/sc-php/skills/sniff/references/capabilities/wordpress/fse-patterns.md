@@ -97,7 +97,8 @@ carries a `theme.json` or a `patterns/*.php`.
   flagged invalid, so grade it a consistency nit, not an error. Normalize to `wp:list-item`
   children for future-proofing.
 
-> Deterministic counterpart: these conventions can be enforced as a project gate by a
-> structural pattern linter (header/native/slug/grammar checks) wired into pre-commit —
-> the design pipeline realizes it via `design:enforce` → `sc-php:design-bridge`
-> (`01-realize-lint`). This pivot is the audit-time (review) half of the same rules.
+> Deterministic counterpart: `sc-php:audit` runs its own read-only check
+> (`skills/audit/tools/fse-lint.mjs`) of headers, slugs, block delimiters, attribute JSON,
+> text in `wp:html` and bare lists; it applies none of the carve-outs above, which belong to
+> this review. A project gate wired into pre-commit is a separate path: `design:enforce` →
+> `sc-php:design-bridge` (`01-realize-lint`).

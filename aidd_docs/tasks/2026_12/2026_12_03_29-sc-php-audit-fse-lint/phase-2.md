@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: script `fse-lint.mjs` et sa garde dans `pnpm test`
