@@ -1,0 +1,7 @@
+{
+  "name": "acme/sage-theme",
+  "type": "wordpress-theme",
+  "require": {
+    "roots/sage": "^11.0"
+  }
+}

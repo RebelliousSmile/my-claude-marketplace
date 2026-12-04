@@ -24,12 +24,12 @@ PHP stack detector and pivot manifeste producer.
 
 | # | Action | Role | Input |
 |---|--------|------|-------|
-| 01 | `scan` | Detect capabilities, emit pivot manifeste, map perf/data install targets | current project path |
+| 01 | `scan` | Detect capabilities, emit pivot manifeste, map perf/data install targets | current project path ; optional caller `audit` ; optional list of `wp-content/` elements |
 | 02 | `install-pivots` | Install perf/data pivots to `.claude/rules/07-quality/` | scan pivot manifeste |
 
 ## Default flow
 
-Sequential: `scan` → `install-pivots`.
+Sequential: `scan` → `install-pivots`. A `scan` called by `audit` stops after `scan`.
 
 ## Conceptual model
 
@@ -40,7 +40,7 @@ Sequential: `scan` → `install-pivots`.
 
 ## Transversal rules
 
-- If no PHP manifest is found (`composer.json` absent and none of the sentinel files present), abort with an explicit message.
+- If no PHP manifest is found (`composer.json` absent and none of the sentinel files or directories present), abort with an explicit message.
 - Never install a capability pivot to `.claude/rules/` — those are loaded on demand at audit time.
 - Never install a perf pivot for a framework not detected.
 - Never install a data pivot for an ORM not detected.

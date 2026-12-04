@@ -6,6 +6,12 @@
 
 Detect project capabilities, map them to PHP knowledge pivots, and emit a pivot manifeste for use by `02-install-pivots` and `/sc-php:audit`.
 
+## Input
+
+- Project path.
+- Optional caller: `audit`.
+- Optional list of elements, relative to `wp-content/`: `themes/<slug>`, `plugins/<slug>`, `plugins/<file>.php`, `mu-plugins/<entry>`.
+
 ## Process
 
 ### Step 1 — Read project manifests
@@ -22,7 +28,7 @@ Check for the following files (in order of priority):
 If none of these exist, abort:
 ```
 ❌ sc-php sniff — no PHP project detected
-   Expected: composer.json, artisan, bin/console, wp-config.php, or a PrestaShop sentinel
+   Expected: composer.json, artisan, bin/console, wp-config.php, wp-content/, or a PrestaShop sentinel
    Aborting.
 ```
 
@@ -38,6 +44,31 @@ If none of these exist, abort:
 PrestaShop ships `bin/console` and Symfony packages: when PrestaShop is detected, report Symfony as `part of PrestaShop` and do not install the Symfony perf pivot. In an allowlist repository the core may be absent from Git; the Compose image or project modules are then the signal.
 
 A project may match multiple (e.g. Laravel + HTMX).
+
+### Step 2b — Scope WordPress elements
+
+Only for WordPress with a `wp-content/` directory; without one (Sage, Bedrock), skip this step.
+
+Elements:
+- every directory of `wp-content/themes/`, with or without `style.css`
+- every directory of `wp-content/plugins/`, and every `*.php` file there with a `Plugin Name:` header
+- every `*.php` file and every directory of `wp-content/mu-plugins/`
+
+Retain, by the first case that applies:
+1. **`list`** — a list is passed: exactly the listed elements. Read neither git nor update sources. A listed element missing on disk is `absent`.
+2. **`git`** — `git -C <project> rev-parse --is-inside-work-tree` succeeds: the elements that `git -C <project> ls-files -- wp-content/themes wp-content/plugins wp-content/mu-plugins` lists, as the path itself or under it (a submodule is listed at its own path only); then drop `themes/twenty*` and third-party elements.
+3. **`no git`** — every element, then drop `themes/twenty*` and third-party elements.
+
+**Third-party:** an `Update URI` header whose value carries a host, read in the plugin's file carrying `Plugin Name:` or in the theme's `style.css`. Field names are those WordPress fixes: `Plugin URI`, `Theme URI`, `Author URI`, `readme.txt` and `Update URI: false` decide nothing.
+
+Output block, plain text. Name retained and absent elements; give excluded ones as counts per reason only, each counted once (untracked first), with no `Excluded` line in `list` mode:
+```
+WordPress scope: <list | git | no git>
+  ✅ <element> (<listed | tracked by git | no external update source>)
+  ❌ <element> — absent
+  Excluded: <n> twenty*, <n> update source, <n> untracked by git
+```
+Nothing retained: the first line is `WordPress scope: empty`; keep the other lines.
 
 ### Step 3 — Classify data layer
 
@@ -64,12 +95,9 @@ If either signal is found, enable the `testing/bruno.md` capability pivot.
 
 ### Step 4c — Detect FSE block patterns (WordPress only)
 
-When WordPress is detected, check for a **block theme authoring static patterns**:
-- a `theme.json` somewhere under `wp-content/themes/` (block theme signal), AND
-- a `patterns/` directory under a theme containing at least one `*.php` file
-  (`wp-content/themes/**/patterns/*.php`).
+Enable the `wordpress/fse-patterns.md` capability pivot when a theme retained by Step 2b, or its parent, carries a `theme.json` or at least one `patterns/*.php`.
 
-If both signals are found, enable the `wordpress/fse-patterns.md` capability pivot.
+The parent is the `wp-content/themes/` directory named by the `Template:` header of the theme's `style.css`, read on disk even outside the scope. Parent missing: add `❌ themes/<child> — parent theme absent` to the `WordPress scope` block; nothing is inherited. The manifest names one theme carrying the signal, a theme's own before an inherited one.
 
 ### Step 5 — Map capabilities to knowledge pivots
 
@@ -80,11 +108,11 @@ If both signals are found, enable the `wordpress/fse-patterns.md` capability piv
 | PHP SOLID violations | always (every PHP project) | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/php/solid.md` |
 | Bruno test conventions | `bruno/` folder or `*.bru` files detected | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/testing/bruno.md` |
 | WordPress SSR block authoring | WordPress detected (Step 2) | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/wordpress/ssr.md` |
-| WordPress FSE pattern authoring | block theme + `patterns/` dir detected (Step 4c) | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/wordpress/fse-patterns.md` |
+| WordPress FSE pattern authoring | `theme.json/patterns in scope: themes/<slug>`, plus `, hérité du parent` when the signal is the parent's (Step 4c) | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/wordpress/fse-patterns.md` |
 | PrestaShop custom code | PrestaShop detected (Step 2) | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/prestashop/platform.md` |
 
 After listing capability pivots, append the `/sc-php:audit` readiness line:
-- → `/sc-php:audit` : PRÊT (capability pivots: list the active ones)
+- → `/sc-php:audit` : PRÊT
 
 #### 5b — Perf pivots (install targets, consumed by `/web-optimize`)
 
@@ -96,7 +124,7 @@ After listing capability pivots, append the `/sc-php:audit` readiness line:
 | HTMX detected | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/perf/htmx.md` | `.claude/rules/07-quality/perf-pivots-htmx.md` |
 
 After listing perf pivots, append the `/web-optimize` readiness line:
-- If ≥ 1 perf pivot applicable → `/web-optimize` : PRÊT (will be installed by 02-install-pivots)
+- If ≥ 1 perf pivot applicable → `/web-optimize` : PRÊT (will be installed by 02-install-pivots); caller `audit`: APPLICABLE
 - If no perf pivot applicable → `/web-optimize` : NOT APPLICABLE (no framework detected)
 
 #### 5c — Data pivots (install targets, consumed by `/data-optimize`)
@@ -107,7 +135,7 @@ After listing perf pivots, append the `/web-optimize` readiness line:
 | Doctrine detected | `${SC_PHP_PLUGIN_ROOT}/skills/sniff/references/capabilities/data/doctrine.md` | `.claude/rules/07-quality/data-pivots-doctrine.md` |
 
 After listing data pivots, append the `/data-optimize` readiness line:
-- If ≥ 1 data pivot applicable → `/data-optimize` : PRÊT (will be installed by 02-install-pivots)
+- If ≥ 1 data pivot applicable → `/data-optimize` : PRÊT (will be installed by 02-install-pivots); caller `audit`: APPLICABLE
 - If no data pivot applicable → `/data-optimize` : NOT APPLICABLE (no ORM detected)
 
 ### Step 6 — Status each perf/data pivot
@@ -137,7 +165,7 @@ List all gaps explicitly in the output.
 
 > **FORMAT CONSTRAINTS — do not deviate:**
 > - Use EXACTLY the plain-text format shown below. Do NOT use markdown tables.
-> - All sections are mandatory: Framework, Data layer, Frontend bridge, Testing harness, Pivot manifeste, Gaps.
+> - All sections are mandatory: Framework, Data layer, Frontend bridge, Testing harness, Pivot manifeste, Gaps; plus `WordPress scope` when Step 2b ran.
 > - List every detection (✅ detected / ❌ not detected) for every framework, ORM, and frontend bridge — even when not detected.
 > - Each subsection of Pivot manifeste MUST end with a `→ /skill-name :` readiness line (see template).
 
@@ -147,20 +175,22 @@ Emit a structured pivot manifeste:
 📊 sc-php sniff — capability scan
 
 Framework:
-  ❌ Laravel — not detected
-  ❌ Symfony — not detected
-  ❌ WordPress — not detected
-  ❌ PrestaShop — not detected
+  <✅ | ❌> Laravel — <detected | not detected>
+  <✅ | ❌> Symfony — <detected | not detected | part of PrestaShop>
+  <✅ | ❌> WordPress — <detected | not detected>
+  <✅ | ❌> PrestaShop — <detected | not detected>
 
 Data layer:
-  ❌ Eloquent ORM — not detected
-  ❌ Doctrine ORM — not detected
+  <✅ | ❌> Eloquent ORM — <detected | not detected>
+  <✅ | ❌> Doctrine ORM — <detected | not detected>
 
 Frontend bridge:
-  ❌ HTMX — not detected
+  <✅ | ❌> HTMX — <detected | not detected>
 
 Testing harness:
-  ✅ Bruno (bruno/ directory detected)
+  <✅ Bruno (<signal>) | ❌ Bruno — not detected>
+
+<WordPress scope block of Step 2b, when it ran>
 
 Pivot manifeste:
   Capability pivots (loaded at audit time, not installed):
@@ -170,14 +200,14 @@ Pivot manifeste:
 
   Perf pivots → .claude/rules/07-quality/:
     — aucun (pas de framework détecté)
-  → /web-optimize : NOT APPLICABLE
+  → /web-optimize : NOT APPLICABLE (no framework detected)
 
   Data pivots → .claude/rules/07-quality/:
     — aucun (pas d'ORM détecté)
-  → /data-optimize : NOT APPLICABLE
+  → /data-optimize : NOT APPLICABLE (no ORM detected)
 
 Gaps (no plugin pivot):
-  livewire/livewire — no Livewire capability pivot in plugin
+  <package> — no <capability> capability pivot in plugin   (or `— aucun`)
 
 → Proceed to 02-install-pivots.
 ```
@@ -191,29 +221,37 @@ Pivot manifeste:
 
   Perf pivots → .claude/rules/07-quality/:
     perf/laravel.md → perf-pivots-laravel.md   MISSING
-  → /web-optimize : PRÊT (will be installed)
+  → /web-optimize : PRÊT (will be installed by 02-install-pivots)
 
   Data pivots → .claude/rules/07-quality/:
     data/eloquent.md → data-pivots-eloquent.md MISSING
-  → /data-optimize : PRÊT (will be installed)
+  → /data-optimize : PRÊT (will be installed by 02-install-pivots)
 ```
 
-**Example — WordPress (block theme with patterns/):**
+**Example — WordPress (theme.json/patterns in scope):**
 ```
+WordPress scope: no git
+  ✅ themes/acme-blocks (no external update source)
+  Excluded: 1 twenty*, 0 update source, 0 untracked by git
+
 Pivot manifeste:
   Capability pivots (loaded at audit time, not installed):
     ✅ php/solid.md             (always — every PHP project)
     ✅ wordpress/ssr.md         (WordPress detected)
-    ✅ wordpress/fse-patterns.md (block theme + patterns/ detected)
+    ✅ wordpress/fse-patterns.md (theme.json/patterns in scope: themes/acme-blocks)
   → /sc-php:audit : PRÊT
 
   Perf pivots → .claude/rules/07-quality/:
     perf/wordpress.md → perf-pivots-wordpress.md MISSING
-  → /web-optimize : PRÊT (will be installed)
+  → /web-optimize : PRÊT (will be installed by 02-install-pivots)
 
   Data pivots → .claude/rules/07-quality/:
     — aucun (pas d'ORM détecté)
-  → /data-optimize : NOT APPLICABLE
+  → /data-optimize : NOT APPLICABLE (no ORM detected)
 ```
 
-Then proceed to action `02-install-pivots`.
+## Caller
+
+**None** (sniff on its own): proceed to action `02-install-pivots`.
+
+**`audit`:** nothing offers to install. Every `PRÊT (will be installed…)` above, examples included, renders `APPLICABLE`; the output ends with `→ Manifeste rendu à /sc-php:audit.` instead of `→ Proceed to 02-install-pivots.`; do not proceed to `02-install-pivots`.

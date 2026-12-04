@@ -9,7 +9,7 @@ Détecte la stack du projet et charge à la demande les pivots de capacité appl
 | Skill | Déclencheur | Description |
 |---|---|---|
 | `sniff` | `/sc-php:sniff` | Détecte la stack depuis `composer.json` et des sentinelles, installe/met à jour uniquement les règles pertinentes |
-| `audit` | `/sc-php:audit` | Détecte la stack via sniff puis invoque `aidd-dev:04-audit` (`code-quality`) avec les pivots applicables ; le rapport AIDD reste autoritatif |
+| `audit` | `/sc-php:audit [--scope <éléments>]` | Détecte la stack via sniff puis invoque `aidd-dev:04-audit` (`code-quality`) avec les pivots applicables, sur le [périmètre retenu](#wordpress) pour WordPress ; le rapport AIDD reste autoritatif |
 | `improve` | `/sc-php:improve` | Analyse le code PHP — opportunités de design patterns, idiomes du langage, plan d'amélioration |
 | `legacy` | `/sc-php:legacy` | Scanne le code pour patterns dépréciés / spécifiques à une version, propose une migration |
 | `log-analysis` | `/sc-php:log-analysis` | Analyse les logs PHP/Apache/Nginx (local, Docker, prod SSH) — tail, parse-errors, search, summarize |
@@ -39,6 +39,18 @@ auto-enregistrées sont des fichiers `patterns/*.php`, et toutes les commandes W
 ## CD multi-cibles
 
 `sc-php:cd` garde une façade racine unique pour WordPress, Laravel ou Symfony. En staging, WordPress peut refléter base, contenu et uploads depuis le local après aperçu différentiel, sauvegarde et confirmation. En production, seuls code et migrations déclaratives sûres sont livrés ; base éditoriale, contenu et uploads restent autoritatifs sur chaque instance.
+
+## WordPress
+
+Dans un projet qui porte `wp-content/`, `audit` n'examine que le périmètre retenu et l'écrit au reçu ; `sniff` affiche le même. Un périmètre vide arrête l'audit, tout comme `--scope` dans un projet sans `wp-content/` (Sage, Bedrock).
+
+1. **Liste** : `/sc-php:audit --scope themes/<slug>,plugins/<slug>` désigne seule le périmètre. Éléments relatifs à `wp-content/` : `themes/<slug>`, `plugins/<slug>`, `plugins/<fichier>.php`, `mu-plugins/<entrée>`.
+2. Sans liste, avec **git** : les éléments suivis, hors thèmes `twenty*` et tiers.
+3. Sans liste ni git : tous les éléments, hors thèmes `twenty*` et tiers.
+
+Est tiers un élément dont l'en-tête `Update URI` porte un hôte. `Plugin URI`, `Theme URI`, `Author URI` et `readme.txt` ne décident rien : un thème ou un plugin de wordpress.org sans `Update URI` reste dans le périmètre, et seule la liste l'écarte.
+
+Le pivot `wordpress/fse-patterns.md` est chargé quand un thème retenu, ou son parent, porte un `theme.json` ou un `patterns/*.php`.
 
 ## PrestaShop
 
