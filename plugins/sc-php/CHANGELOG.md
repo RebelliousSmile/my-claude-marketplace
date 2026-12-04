@@ -1,5 +1,30 @@
 # Changelog — sc-php
 
+## [0.18.0] — 2026-12-04
+
+### Added
+
+- `audit` : argument `--scope <élément>[,<élément>…]`, relatif à `wp-content/`, qui décide seul du
+  périmètre WordPress ; périmètre écrit dans le reçu (éléments retenus, listés absents, comptes
+  d'exclus par motif).
+- `sniff` : périmètre WordPress calculé au scan (liste, sinon git, puis en-tête `Update URI`).
+- Suite `audit/evals/wp-scope-scenarios.md` et fixtures `wp-scope`.
+
+### Changed
+
+- `audit` n'a plus de liste de signaux à lui : il ne refuse un projet que lorsque le scan n'y
+  reconnaît aucune stack PHP.
+- Sans liste, les thèmes `twenty*` et les éléments dont `Update URI` porte un hôte sortent du
+  périmètre.
+- Le pivot FSE n'est chargé que si un thème retenu, ou son parent, porte un `theme.json` ou un
+  `patterns/*.php`.
+- Appelé par `audit`, le scan ne propose plus d'installer les pivots.
+
+### Fixed
+
+- Un projet WordPress sans `wp-config.php` est audité (#27).
+- Message d'abandon du scan, gabarit et exemples de sa sortie alignés sur ses règles.
+
 ## [0.17.0] — 2026-11-04
 
 ### Added
