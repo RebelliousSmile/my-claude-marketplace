@@ -17,6 +17,10 @@ sniff, audit, improve, legacy, teach, log-analysis, bruno, setup, design-bridge,
 
 Fournisseur du champ `testing` de `overcode:control` — 10 sections, anglais. Voir [pivots-testing.md](pivots-testing.md) pour la règle transversale. Deux faits propres à PHP à ne pas réapprendre : **l'unité de mesure est le composant, pas le dépôt** (une commande lancée à la racine d'un projet multi-modules rend zéro test), et **la couverture sans driver Xdebug/PCOV sort 0 sans écrire de fichier** — un consommateur qui lit le code de retour croit avoir réussi.
 
+## Signal FSE et « thème de bloc »
+
+Le signal FSE de sc-php (`theme.json` ou `patterns/*.php`) n'est pas la définition WordPress d'un thème de bloc, qui exige `templates/index.html` ou `block-templates/index.html` (`WP_Theme::is_block_theme()`). Ne pas libeller « block theme » ce que ce signal détecte.
+
 ## Pivots perf
 
 WordPress, Laravel, Symfony, HTMX hybrid
