@@ -4,6 +4,25 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.9.0] - 2026-12-04
+
+### Added
+
+- `overcode:alias delve` : d'un sujet mûr ou d'une issue `#N` à une issue qui porte le contrat (Target, Hard constraints, Non-goals, Done-when) (`overcode` 6.4.0).
+- `sc-php:audit` : argument `--scope`, relatif à `wp-content/`, et périmètre WordPress écrit dans le reçu (`sc-php` 0.18.0).
+
+### Changed
+
+- `overcode:alias rechallenge` devient `ground` : il part d'une issue, challenge le plan contre elle et contre le code courant, s'arrête au premier tour sans deal-breaker, en 5 tours au plus. « rechallenge » reste un déclencheur jusqu'à la 7.0.0 (`overcode` 6.4.0).
+- `overcode` : contrat de délégation étendu à `aidd-pm` et à `aidd-refine:01-brainstorm`, `02-challenge` en 3.3.0 au minimum, garde étendue à `alias` (`overcode` 6.4.0).
+- `overcode:alias endtask` : les apprentissages sont validés par un sous-agent (`overcode` 6.4.0).
+- `overcode:alias delve` : tours bornés (`overcode` 6.4.1).
+- `sc-php` : sans liste, les thèmes `twenty*` et les éléments dont `Update URI` porte un hôte sortent du périmètre d'audit ; le pivot FSE suit les thèmes retenus ; appelé par l'audit, le scan ne propose plus d'installer (`sc-php` 0.18.0).
+
+### Fixed
+
+- `sc-php:audit` : un projet WordPress sans `wp-config.php` est audité (#27, `sc-php` 0.18.0).
+
 ## [4.8.0] - 2026-12-02
 
 ### Added
