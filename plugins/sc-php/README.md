@@ -58,7 +58,7 @@ Le pivot `wordpress/fse-patterns.md` est chargé quand un thème retenu, ou son 
 |---|---|
 | `Title` ou `Slug` absent ; slug différent du nom du fichier ; slug en double dans un thème ; délimiteur de bloc mal formé, non fermé ou mal imbriqué ; JSON d'attributs invalide ; texte dans un `wp:html` (formulaires et `Inserter: no` compris) | `Categories` ou `Inserter` absent ; `li` d'un `wp:list` hors d'un `wp:list-item` |
 
-Les constats vont dans le rapport d'audit, leur nombre au reçu. Ce que PHP produit n'est pas jugé et le reçu le liste comme non vérifié. Sans Node, sans pattern ou sans `wp-content/`, l'audit continue et dit que le linter n'a pas tourné.
+Les constats vont dans le rapport d'audit, leur nombre au reçu. Le linter ne juge pas ce que PHP produit : le reçu le liste comme non vérifié, et la revue du pivot FSE s'en charge. Sans Node, sans pattern ou sans `wp-content/`, l'audit continue et dit que le linter n'a pas tourné.
 
 ## PrestaShop
 
