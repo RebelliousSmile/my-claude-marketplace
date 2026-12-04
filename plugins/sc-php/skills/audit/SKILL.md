@@ -32,7 +32,8 @@ Single action: `audit`.
 
 ## Conceptual model
 
-- audit is a read-only orchestrator: it detects, loads, and delegates — it never writes to `.claude/rules/`
+- audit is a read-only orchestrator: it detects, loads, checks and delegates — it never writes to `.claude/rules/`
+- On WordPress, its own deterministic check (`tools/fse-lint.mjs`, run from the plugin with Node, standard output only) reads the block patterns of the themes in scope; its findings go into the delegated report
 - The PHP knowledge lives in the plugin (`skills/sniff/references/capabilities/`) — loaded at runtime, not pre-installed
 - `aidd-dev:04-audit` is the analysis engine — audit provides the acceptance criteria (pivots), AIDD audit provides the findings
 
@@ -40,6 +41,7 @@ Single action: `audit`.
 
 - Never invoke `02-install-pivots` — audit is read-only.
 - Never install any file to `.claude/rules/` or any project directory.
+- Never copy the pattern check into the project, and never redirect its output to a file.
 - Always invoke `01-scan` first to get the pivot manifeste before loading references.
 
 ## Actions

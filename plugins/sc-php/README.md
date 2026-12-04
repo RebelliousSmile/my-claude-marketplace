@@ -9,7 +9,7 @@ Détecte la stack du projet et charge à la demande les pivots de capacité appl
 | Skill | Déclencheur | Description |
 |---|---|---|
 | `sniff` | `/sc-php:sniff` | Détecte la stack depuis `composer.json` et des sentinelles, installe/met à jour uniquement les règles pertinentes |
-| `audit` | `/sc-php:audit [--scope <éléments>]` | Détecte la stack via sniff puis invoque `aidd-dev:04-audit` (`code-quality`) avec les pivots applicables, sur le [périmètre retenu](#wordpress) pour WordPress ; le rapport AIDD reste autoritatif |
+| `audit` | `/sc-php:audit [--scope <éléments>]` | Détecte la stack via sniff puis invoque `aidd-dev:04-audit` (`code-quality`) avec les pivots applicables, sur le [périmètre retenu](#wordpress) pour WordPress, après un [linter de patterns FSE](#wordpress) en lecture seule (Node requis) ; le rapport AIDD reste autoritatif |
 | `improve` | `/sc-php:improve` | Analyse le code PHP — opportunités de design patterns, idiomes du langage, plan d'amélioration |
 | `legacy` | `/sc-php:legacy` | Scanne le code pour patterns dépréciés / spécifiques à une version, propose une migration |
 | `log-analysis` | `/sc-php:log-analysis` | Analyse les logs PHP/Apache/Nginx (local, Docker, prod SSH) — tail, parse-errors, search, summarize |
@@ -51,6 +51,14 @@ Dans un projet qui porte `wp-content/`, `audit` n'examine que le périmètre ret
 Est tiers un élément dont l'en-tête `Update URI` porte un hôte. `Plugin URI`, `Theme URI`, `Author URI` et `readme.txt` ne décident rien : un thème ou un plugin de wordpress.org sans `Update URI` reste dans le périmètre, et seule la liste l'écarte.
 
 Le pivot `wordpress/fse-patterns.md` est chargé quand un thème retenu, ou son parent, porte un `theme.json` ou un `patterns/*.php`.
+
+`audit` vérifie aussi les `patterns/**/*.php` des thèmes retenus par un linter déterministe, exécuté depuis le plugin avec Node, qui n'écrit rien dans le projet :
+
+| Erreur | Remarque mineure |
+|---|---|
+| `Title` ou `Slug` absent ; slug différent du nom du fichier ; slug en double dans un thème ; délimiteur de bloc mal formé, non fermé ou mal imbriqué ; JSON d'attributs invalide ; texte dans un `wp:html` (formulaires et `Inserter: no` compris) | `Categories` ou `Inserter` absent ; `li` d'un `wp:list` hors d'un `wp:list-item` |
+
+Les constats vont dans le rapport d'audit, leur nombre au reçu. Ce que PHP produit n'est pas jugé et le reçu le liste comme non vérifié. Sans Node, sans pattern ou sans `wp-content/`, l'audit continue et dit que le linter n'a pas tourné.
 
 ## PrestaShop
 

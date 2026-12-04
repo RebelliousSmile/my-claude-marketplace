@@ -1,6 +1,6 @@
 ---
 objective: "Sur un projet WordPress, /sc-php:audit vérifie par un script en lecture seule les fichiers de patterns des thèmes retenus par son périmètre, porte les constats dans son rapport, leur nombre dans son reçu, et dit ce qu'il n'a pas vérifié (issue #29)."
-status: pending
+status: implemented
 ---
 
 # Plan: sc-php:audit — linter FSE en lecture seule

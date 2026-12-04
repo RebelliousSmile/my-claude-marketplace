@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: `audit` — appel du linter, rapport, reçu, pivot, documentation, preuve réelle

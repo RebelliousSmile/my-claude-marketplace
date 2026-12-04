@@ -75,8 +75,28 @@ On `WordPress scope: empty` with no other framework target, stop here, without d
 ```
 ❌ sc-php audit — nothing to audit in wp-content/
 <the scan's WordPress scope block>
+FSE lint: not run — scope empty
 Name what to audit: /sc-php:audit --scope <element>[,<element>…]
 ```
+
+### Step 3b — Lint block patterns (WordPress only)
+
+A read-only check of the block patterns of the themes in scope, run from the plugin before the delegation.
+
+List the `patterns/**/*.php` files of each `themes/<slug>` retained by the `WordPress scope` block, outside `vendor/` and `node_modules/`. Do not run the check when a case below applies, and keep for the receipt the line of the first that does:
+- there is no `WordPress scope` block: `FSE lint: not run — no WordPress scope`;
+- the scope is empty: `FSE lint: not run — scope empty`;
+- no file is listed: `FSE lint: not run — no pattern in scope`.
+
+Otherwise run it with every retained theme, and read its standard output directly, never through a file:
+
+```bash
+node "${SC_PHP_PLUGIN_ROOT}/skills/audit/tools/fse-lint.mjs" --project <project> themes/<slug> …
+```
+
+It prints JSON: the `files` checked, the `findings` (`level` `error` or `minor`, and a report `row`) and the `unverified` parts (`file`, `line`, `reason`).
+
+When `node` is missing or the command exits non-zero, continue the audit: the result is `FSE lint: not run — <cause>`, then one `non vérifié: <file> — <cause>` line per listed pattern.
 
 ### Step 4 — Delegate to aidd-dev:04-audit
 
@@ -88,18 +108,22 @@ Resolve `aidd-dev:04-audit` from the host's available-skills catalogue and read 
 - an instruction to exclude every `vendor/` directory under that scope;
 - the capability pivots loaded in Step 2 as supplementary, stack-specific lenses;
 - an instruction that every loaded pivot be accounted for either by a concrete finding, a
-  "reviewed — no finding" coverage note, or an "unscannable" coverage note with its reason.
+  "reviewed — no finding" coverage note, or an "unscannable" coverage note with its reason;
+- when the check ran, its `row` lines, with an instruction to copy each one unchanged into the report's `Findings` table, in severity order, and to count it in the report header;
+- when the check ran, its `files` and `unverified` lists, with an instruction that on those files, outside the `unverified` parts, the pivot lenses do not repeat its checks (`Title`, `Slug`, `Categories` and `Inserter` headers, slug against filename, duplicate slug within a theme, block delimiters, attribute JSON, text in `wp:html`, bare `li` in `wp:list`): they review the `unverified` parts and every other rule. Every row stays, even where a pivot carve-out would exempt its case.
 
 Preserve the AIDD audit's own report schema and artifact path. Do not introduce a retired reviewer agent type or impose a second scoring rubric on the delegated report.
 
 If the package, canonical skill, or `code-quality` pillar is unavailable, stop the delegation,
-name the missing capability, and return no substitute generic audit.
+name the missing capability, and return no substitute generic audit. No report is written then: give the Step 3b result in the response, with its `row` lines.
 
 ### Step 5 — Present results
 
 Read the resulting `code-quality.md` artifact. Return its path and a compact delegation receipt
 that maps every loaded pivot to `finding`, `reviewed — no finding`, or `unscannable`. Do not
 copy the report into a competing local report format.
+
+On a WordPress project, end the receipt with the Step 3b result: either the counts by level and the number of `files`, followed by one line per `unverified` entry, or its `not run` lines.
 
 ## Output format
 
@@ -114,4 +138,7 @@ Artifact: <aidd_docs/tasks/.../code-quality.md>
 
 Pivot receipt:
   <pivot-path>  <finding | reviewed — no finding | unscannable>
+
+FSE lint: <n> erreur(s), <m> remarque(s) mineure(s) sur <f> pattern(s)   | not run — <reason>   (WordPress only)
+  non vérifié: <file>:<line> — <reason>
 ```
