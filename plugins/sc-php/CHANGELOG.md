@@ -1,5 +1,11 @@
 # Changelog — sc-php
 
+## [0.21.0] — 2026-12-04
+
+### Changed
+
+- README : la skill `setup` figure au tableau des skills. Aucun changement de code.
+
 ## [0.20.0] — 2026-12-04
 
 ### Added
