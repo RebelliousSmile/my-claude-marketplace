@@ -2,7 +2,7 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
-## [Unreleased]
+## [6.8.0] — 2026-12-08
 
 ### Changed
 
