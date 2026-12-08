@@ -44,7 +44,7 @@ Execute the following workflow verbatim.
 | Challenge | path of `challenge.md` |
 | Rounds | per round: deal-breakers, suggestions applied, To decide |
 | Notes | out-of-scope suggestions, findings dropped for lack of evidence |
-| Open To decide | questions for the user |
+| Open To decide | count; the questions close the message (transversal rules) |
 | Stop | no deal-breaker, issue to revise, or round cap |
 
 Next, once the open To decide are settled: `forge #N`.

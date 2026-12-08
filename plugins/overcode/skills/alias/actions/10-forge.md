@@ -46,7 +46,7 @@ Execute the following workflow verbatim. A proof is a `file:line`, or a command 
 | Challenge | path of `challenge.md` |
 | Rounds | per round: corrections, findings joined, To decide |
 | Notes | out-of-scope suggestions, findings dropped for lack of evidence, findings and in-scope suggestions left without a correction to join |
-| Open To decide | questions for the user |
+| Open To decide | count; the questions close the message (transversal rules) |
 | Stop | clean, unresolved, issue unreadable, implement stop (its reason), replan needed, no work, plan check, issue to revise, no convergence, or correction cap |
 | Receipts | one delegation receipt per invocation |
 

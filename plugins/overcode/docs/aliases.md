@@ -10,6 +10,8 @@ L'intérêt est la reproductibilité. Une séquence retapée à la main dérive 
 
 Le nom peut aussi être formulé en langage naturel : « clôture la tâche » atteint `endtask`, « où en est le projet » atteint `previously`. La table de correspondance est dans le `SKILL.md`.
 
+Pendant le déroulé, un alias tient une ligne par étape. Toute question qu'il vous laisse arrive en fin de message, numérotée, sous un titre dédié, et se lit sans le reste : son objet, l'enjeu, les options avec celle recommandée, ce que change chaque réponse.
+
 ## Table
 
 | Alias | Ce qu'il enchaîne | Entrée |

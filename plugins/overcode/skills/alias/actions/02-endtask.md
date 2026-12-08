@@ -133,7 +133,8 @@ After the primary worktree has switched off the task branch, or after the linked
 ### Step 11 — Offer a fresh context
 
 Run this step only when every applicable operation in Steps 1–9 succeeded and the Step 10 report names
-no incomplete release, issue handling, worktree cleanup, or branch cleanup. After the report table,
+no incomplete release, issue handling, worktree cleanup, or branch cleanup, and no question is left
+to the user. After the report table,
 append one optional, localized prompt:
 
 > Task complete. Would you like to start the next task with a fresh context?

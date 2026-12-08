@@ -2,6 +2,17 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [Unreleased]
+
+### Changed
+
+- **`alias` : les questions à trancher ferment le message, chacune avec son contexte.** Règle
+  transversale : une ligne par étape, sans redire ni commenter la sortie d'une skill déléguée ; toute
+  question laissée à l'utilisateur va en fin de message, sous un titre dédié, numérotée, lisible sans
+  le déroulé : son objet (`fichier:ligne`, section du plan, ligne de l'issue), l'enjeu, les options
+  avec la recommandée et pourquoi, ce que change chaque réponse. `ground` et `forge` y renvoient
+  leurs « To decide » ; `endtask` ne propose un contexte neuf que si aucune question ne reste.
+
 ## [6.7.0] — 2026-12-08
 
 ### Added
