@@ -15,6 +15,7 @@ Le nom peut aussi être formulé en langage naturel : « clôture la tâche » a
 | Alias | Ce qu'il enchaîne | Entrée |
 |---|---|---|
 | [`ground`](#ground) | issue → plan → challenge contre l'issue et le code, jusqu'au premier tour sans deal-breaker (5 tours au plus) | `#N`, sinon la tâche en cours |
+| [`forge`](#forge) | plan → implémentation → review et challenge du diff contre l'issue → phases de correction dans le même plan, jusqu'au premier tour sans défaut bloquant (3 corrections au plus) | `#N`, sinon le plan en contexte |
 | [`endtask`](#endtask) | commit → plan implémenté → learn → merge → changelog → tags → issue → nettoyage du worktree → proposition de contexte neuf | la branche courante |
 | [`bump-plugin`](#bump-plugin) | bump de version → commit → push marketplace | nom du plugin + version ou type de bump |
 | [`previously`](#previously) | backlog optionnel → reprise de contexte documentaire (conversations, `aidd_docs/`, git) | profondeur optionnelle, `--backlog <fichier.md>`, puis `--milestone`/`--ml <titre>` et `--exclude-milestone`/`--em <titre>` (plusieurs possibles) |
@@ -34,7 +35,15 @@ Part d'une issue `#N`, lue par `aidd-pm:01-ticket-info`. L'issue est la référe
 
 Chaque constat suit une route. Un deal-breaker prouvé corrige le plan et ouvre un nouveau tour ; un deal-breaker sur le code sans preuve sort de la boucle et reste au rapport ; un deal-breaker qui montre que l'issue elle-même ne tient pas contre le code arrête tout et renvoie à `delve`. Une suggestion dans le périmètre est appliquée sans ouvrir de tour, une suggestion hors périmètre devient une note, un « To decide » devient une question pour l'utilisateur. La boucle s'arrête au premier tour sans deal-breaker, ou après 5 tours.
 
-Sans numéro, `ground` travaille sur la tâche en contexte et prévient que l'arrêt est moins fiable, faute de contrat. « rechallenge », l'ancien nom, atteint encore `ground`.
+Sans numéro, `ground` travaille sur la tâche en contexte et prévient que l'arrêt est moins fiable, faute de contrat. « rechallenge », l'ancien nom, atteint encore `ground`. Une fois ses « To decide » tranchés, la suite est `forge #N`.
+
+## `forge`
+
+Implémente le plan de `ground`, puis vérifie le diff contre l'issue, qui reste la référence. `/aidd-dev:02-implement` exécute le plan ; `/aidd-dev:05-review` relit la branche sur tous ses axes, plan et Done-when pour critères ; `/aidd-refine:02-challenge` l'attaque avec l'issue pour demande : réfutation contre chaque Done-when, chemins d'échec, vérification des hypothèses du diff.
+
+Une preuve est un `fichier:ligne`, ou une commande et sa sortie. Un constat ou un critère non tenu qui empêche la review d'approuver, ou un deal-breaker du challenge, prouvé, ouvre une correction ; sans preuve, il sort de la boucle et reste au rapport. Un défaut nommé par les deux compte une fois. Les autres constats et les suggestions dans le périmètre rejoignent une correction ouverte, sans en ouvrir une ; sans correction ouverte, ils restent au rapport. La correction passe par `/aidd-dev:01-plan`, sous une contrainte explicite : ajouter des phases au **même** plan, sans toucher les phases faites ni les autres lignes de `plan.md` ; `forge` relève le plan, ses phases et l'état git avant l'appel ; seuls les écarts à la contrainte sont défaits, fichier par fichier (contenu relevé, `git restore` pour un fichier suivi, suppression d'un fichier nouveau), sans jamais toucher un changement de l'utilisateur antérieur à l'appel ; si `01-plan` a posé une question, la liste des remises en l'état attend l'accord de l'utilisateur, un refus arrêtant `forge` sans jamais les faire ; `forge` s'arrête aussi si un écart reste après une reprise. `endtask` retrouve ainsi un seul plan implémenté. Lancer `forge` vaut consentement à implémenter ces phases.
+
+La boucle s'arrête au premier tour sans correction, propre si la review approuve et qu'aucun deal-breaker prouvé ne reste, non résolu sinon ; sur tout arrêt de l'implémentation, `replan needed` renvoyant à `ground` ; sans travail à relire ; sur un deal-breaker qui montre que l'issue ne tient pas (qui renvoie à `delve`), quand un défaut corrigé revient, ou après 3 corrections, une correction étant l'unique appel à `01-plan` d'un tour. `forge` ne pousse ni ne fusionne : la suite est `endtask`.
 
 ## `delve`
 

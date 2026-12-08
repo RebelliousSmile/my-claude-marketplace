@@ -46,7 +46,7 @@ codex plugin add aidd-refine@aidd-framework
 codex plugin add design@my-marketplace
 ```
 
-La dernière commande s'exécute après l'enregistrement de `my-marketplace` depuis `.agents/plugins/marketplace.json`. Répéter avec `overcode` ou un plugin `sc-*` selon les besoins, puis ouvrir une nouvelle session Codex. Les alias `delve` et `ground #N` d'`overcode` demandent en plus `aidd-pm@aidd-framework`.
+La dernière commande s'exécute après l'enregistrement de `my-marketplace` depuis `.agents/plugins/marketplace.json`. Répéter avec `overcode` ou un plugin `sc-*` selon les besoins, puis ouvrir une nouvelle session Codex. Les alias `delve`, `ground #N` et `forge #N` d'`overcode` demandent en plus `aidd-pm@aidd-framework`.
 
 ### 1. Enregistrer le marketplace (une seule fois, global)
 

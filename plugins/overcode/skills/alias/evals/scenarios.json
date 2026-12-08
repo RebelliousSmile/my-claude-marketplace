@@ -320,6 +320,26 @@
     "expect_action": "delve"
   },
   {
+    "prompt": "forge",
+    "expect_action": "forge"
+  },
+  {
+    "prompt": "alias forge",
+    "expect_action": "forge"
+  },
+  {
+    "prompt": "forge #12",
+    "expect_action": "forge"
+  },
+  {
+    "prompt": "implémente puis review et challenge",
+    "expect_action": "forge"
+  },
+  {
+    "prompt": "implement then review and challenge",
+    "expect_action": "forge"
+  },
+  {
     "prompt": "ferme l'issue 12",
     "expect_action": null
   },

@@ -92,4 +92,4 @@ C'est la même séparation que dans `design` : le plugin garde le *quoi*, l'exé
 ## Voir aussi
 
 - [`workflow.md`](workflow.md) — quelle skill pour quelle situation
-- [`aliases.md`](aliases.md) — les neuf chaînes d'enchaînement
+- [`aliases.md`](aliases.md) — les dix chaînes d'enchaînement

@@ -34,6 +34,7 @@ Expands a short command into a well-crafted, pre-authored prompt that chains aid
 | 07  | `debrief`     | Rétrospective de méthode, qualité bornée des skills et usage des tokens via AIDD telemetry quand il est actif | profondeur optionnelle (sessions ou durée), `--scope`, `--focus`, `--skill`, `--save <file.md>` |
 | 08  | `verify-prod` | Vérification en production, au navigateur, d'une liste fermée d'issues sous un goal borné (sorties prévues, deux essais, écriture seulement autorisée, nettoyage, rapport vérifié / non prouvé) | numéros d'issues + `--base-url`, `--allow-write <#issue>`, `--recipes <fichier>` |
 | 09  | `delve`       | Subject or issue → spec draft → shadow areas → standing answers → one grid for the user → issue carrying the contract, written after agreement | subject in context or `#N` |
+| 10  | `forge`       | Plan → implement → review and challenge the diff against the issue → correction phases in the same plan, until a round finds no blocking defect (3 corrections at most) | `#N`, else the plan in context |
 
 ## Default flow
 
@@ -49,6 +50,7 @@ Trigger-to-action mapping:
 - "debrief", "alias debrief", "rétrospective", "retro", "qu'est-ce qui a bloqué", "où est-ce que j'ai perdu du temps", "comment j'utilise les skills", "analyse la qualité de mes skills", "analyse mon usage des tokens", "analyse mes conversations", "axes d'amélioration", "post-mortem des sessions", "what slowed us down", "how did we work" → `debrief`
 - "verify-prod", "alias verify-prod", "vérifie en production", "vérifie la résolution en prod", "teste les correctifs en production avec Claude in Chrome", "verify the fixes in production", "check the issues are fixed in prod" → `verify-prod`
 - "delve", "alias delve", "delve #<n>", "le sujet est mûr, crée l'issue", "transforme la discussion en issue", "cadre l'issue", "turn this discussion into an issue", "the subject is ripe, write the issue" → `delve`
+- "forge", "alias forge", "forge #<n>", "implémente puis review et challenge", "implémente le plan de l'issue <n> jusqu'à ce qu'il tienne", "implement then review and challenge", "implement review challenge loop" → `forge`
 
 ## Transversal rules
 

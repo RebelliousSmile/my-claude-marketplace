@@ -2,6 +2,16 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [Unreleased]
+
+### Added
+
+- **`alias forge`.** La suite de `ground` : implémente le plan, puis fait relire le diff par
+  `aidd-dev:05-review` et l'attaque par `aidd-refine:02-challenge`, l'issue pour référence. Un défaut
+  prouvé ajoute des phases de correction au même plan, que l'implémentation reprend ; arrêt au
+  premier tour sans défaut bloquant, quand un défaut corrigé revient, ou après 3 corrections. Ne
+  pousse ni ne fusionne. `ground` propose désormais `forge #N` au lieu de l'enchaînement à la main.
+
 ## [6.6.0] — 2026-12-04
 
 ### Changed

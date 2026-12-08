@@ -47,4 +47,4 @@ Execute the following workflow verbatim.
 | Open To decide | questions for the user |
 | Stop | no deal-breaker, issue to revise, or round cap |
 
-Next, after implementation: `aidd-dev:05-review`, then `aidd-refine:02-challenge` on the diff.
+Next, once the open To decide are settled: `forge #N`.
