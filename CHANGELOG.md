@@ -4,6 +4,16 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.14.0] - 2026-12-09
+
+### Added
+
+- `overcode:alias forge` reprend au tour k depuis le disque : l’état de la boucle vit dans `forge.md`, à côté de `plan.md` ; relancé dans une session neuve, `forge #N` reprend au tour où le run précédent s’est arrêté, sans refaire les phases `done`, avec le plafond de 3 corrections et le test « ne converge pas » comptés toutes sessions, et le même rapport ; un état disque ambigu l’arrête avant toute écriture, avec son motif (`overcode` 6.10.0, #34).
+
+### Changed
+
+- `overcode:alias endtask` : `forge.md` compte parmi les fichiers du plan suivis par Git (`overcode` 6.10.0).
+
 ## [4.13.1] - 2026-12-09
 
 ### Fixed
