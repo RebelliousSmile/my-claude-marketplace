@@ -10,7 +10,7 @@ Détecte la stack du projet et charge à la demande les pivots de capacité appl
 |---|---|---|
 | `setup` | `/sc-php:setup` | Crée de zéro un projet WordPress (thème FSE et plugin), Laravel ou Symfony avec des conteneurs locaux gardés ; s'arrête sur un projet déjà configuré, et la livraison facultative passe par `cd` |
 | `sniff` | `/sc-php:sniff` | Détecte la stack depuis `composer.json` et des sentinelles, installe/met à jour uniquement les règles pertinentes |
-| `audit` | `/sc-php:audit [--scope <éléments>]` | Détecte la stack via sniff puis invoque `aidd-dev:04-audit` (`code-quality`) avec les pivots applicables, sur le [périmètre retenu](#wordpress) pour WordPress, après un [linter de patterns FSE](#wordpress) en lecture seule (Node requis) ; le rapport AIDD reste autoritatif |
+| `audit` | `/sc-php:audit [--scope <éléments>]` | Détecte la stack via sniff puis invoque `aidd-dev:04-audit` (`code-quality`) avec les pivots applicables, sur le [périmètre retenu](#wordpress) pour WordPress, après un [linter de patterns FSE](#wordpress) en lecture seule (Node requis) ; le rapport AIDD reste autoritatif ; reprend le dernier `code-quality.md` comme [audit précédent](#reprise-dun-audit-précédent) |
 | `improve` | `/sc-php:improve` | Analyse le code PHP — opportunités de design patterns, idiomes du langage, plan d'amélioration |
 | `legacy` | `/sc-php:legacy` | Scanne le code pour patterns dépréciés / spécifiques à une version, propose une migration |
 | `log-analysis` | `/sc-php:log-analysis` | Analyse les logs PHP/Apache/Nginx (local, Docker, prod SSH) — tail, parse-errors, search, summarize |
@@ -60,6 +60,14 @@ Le pivot `wordpress/fse-patterns.md` est chargé quand un thème retenu, ou son 
 | `Title` ou `Slug` absent ; slug différent du nom du fichier ; slug en double dans un thème ; délimiteur de bloc mal formé, non fermé ou mal imbriqué ; JSON d'attributs invalide ; texte dans un `wp:html` (formulaires et `Inserter: no` compris) | `Categories` ou `Inserter` absent ; `li` d'un `wp:list` hors d'un `wp:list-item` |
 
 Les constats vont dans le rapport d'audit, leur nombre au reçu. Le linter ne juge pas ce que PHP produit : le reçu le liste comme non vérifié, et la revue du pivot FSE s'en charge. Sans Node, sans pattern ou sans `wp-content/`, l'audit continue et dit que le linter n'a pas tourné.
+
+## Reprise d'un audit précédent
+
+`audit` lit en lecture seule le `code-quality.md` le plus récent sous `aidd_docs/tasks/<aaaa_mm>/<aaaa_mm_jj>_audit/` et ne le modifie jamais. Il ne retient que les constats dont la `Location` est dans le périmètre audité ; le reçu écrit `Previous audit:` avec le chemin retenu, ou `none`, ou la raison pour laquelle le rapport est inutilisable ou sans constat dans le périmètre.
+
+Quand des constats sont retenus, `aidd-dev:04-audit` reçoit le chemin du rapport précédent et ces constats. Le même défaut resté dans le même fichier garde un renvoi dans la cellule `Issue` ; un défaut disparu n'est plus listé ouvert et figure en ligne sous `Coverage`, avec le décompte `<n> repris, <m> corrigés, <k> nouveaux`, que le reçu recopie sans le calculer.
+
+Au second passage du jour, le dossier du jour est écrasé : le reçu le signale et `audit` demande confirmation avant de déléguer. Sans confirmation, rien n'est écrit et le dossier du premier passage reste intact.
 
 ## PrestaShop
 
