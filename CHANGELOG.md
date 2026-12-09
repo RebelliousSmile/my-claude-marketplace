@@ -4,6 +4,16 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.15.0] - 2026-12-09
+
+### Added
+
+- `sc-php:audit` reprend le dernier audit `code-quality` du projet : renvoi vers les constats encore ouverts, corrigés écartés, décompte repris / corrigés / nouveaux recopié au reçu ; le reçu dit pourquoi aucun audit précédent n'est utilisé ; au second passage du jour, l'écrasement du dossier est signalé et soumis à confirmation, sans confirmation rien n'est écrit (`sc-php` 0.22.0, #30).
+
+### Changed
+
+- `overcode:alias delve #N` réécrit l'issue sans attendre d'accord : l'accord ne protège plus que la création d'une issue nouvelle (`overcode` 6.11.0).
+
 ## [4.14.0] - 2026-12-09
 
 ### Added
