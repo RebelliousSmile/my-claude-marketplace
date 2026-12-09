@@ -98,6 +98,18 @@ It prints JSON: the `files` checked, the `findings` (`level` `error` or `minor`,
 
 When `node` is missing or the command exits non-zero, continue the audit: the result is `FSE lint: not run — <cause>`, then one `non vérifié: <file> — <cause>` line per listed pattern.
 
+### Step 3c — Previous audit
+
+A read-only lookup of the last `code-quality` report, run before the delegation. Nothing is written to it, ever.
+
+List the folders `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_audit/` of the project that hold a `code-quality.md`. Take the most recent by folder name, today's folder included; a folder without a `code-quality.md` (another pillar only) is skipped. Keep for the receipt the line of the first case below that applies:
+- no such folder: `Previous audit: none — no previous audit`;
+- its `code-quality.md` has no `## Findings` section holding a table with a `Location` column: the report is unusable and treated as absent, `Previous audit: <path> — unusable, no Findings table with a Location column`; no instruction of reprise follows;
+- no row is kept (see below): `Previous audit: <path> — no finding in scope`; nothing is resumed or counted fixed, no instruction of reprise is passed and no count line is expected;
+- otherwise: `Previous audit: <path>`.
+
+A row is kept when the file of its `Location` (backticks removed, cut at the first `:`) equals a Step 3 target path or lies under it. A row on any other file is left out: not passed, not counted.
+
 ### Step 4 — Delegate to aidd-dev:04-audit
 
 Resolve `aidd-dev:04-audit` from the host's available-skills catalogue and read its complete
