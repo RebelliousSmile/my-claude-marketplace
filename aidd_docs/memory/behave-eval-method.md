@@ -47,3 +47,7 @@ Le run se joue donc en deux passes d'agents neufs : la suite entière, puis, apr
 Établi le 2026-12-04 (#29). Tant que la cible ne connaît pas X, « X n'est pas lancé » est vrai sans rien prouver : seul le motif écrit dans la sortie discrimine, c'est lui que le Pass criteria doit exiger.
 
 Même piège pour un refus « aucun constat », sans motif à exiger : la suite ne le compte PASS que si les positifs du même motif sont PASS dans le même run, sinon N/A (#28).
+
+## Une garde d'extracteur se rejoue aussi sur les transcriptions réelles
+
+Établi le 2026-12-09 (#33). Une fixture verte ne couvre que ce qu'elle écrit : la garde `debrief-contract` passait alors que le refus de permission d'un hook de règles de refus (`… and a deny rule (**/secrets/**) names that file …`) restait compté dans `errors`, vu seulement au digest réel (épisode `errors=2`). Rejouer l'extracteur sur les transcriptions du dépôt et lire le libellé des erreurs non classées avant de conclure. La preuve par mutation d'une fixture est posée dans `design-plugin.md` (« une garde s'y prouve en la cassant »).
