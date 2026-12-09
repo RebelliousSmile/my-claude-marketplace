@@ -56,7 +56,7 @@ Attempt to resolve `issue_number` from the following sources in priority order. 
 
 ### Step 3 — Verify the durable plan record
 
-Confirm that `plan_directory`, `plan_file`, every declared phase and an optional `review.md` are tracked by Git. No archive rename is performed: `status: implemented` in `plan.md` is the completion marker.
+Confirm that `plan_directory`, `plan_file`, every declared phase and the optional `review.md` and `forge.md` are tracked by Git. No archive rename is performed: `status: implemented` in `plan.md` is the completion marker.
 
 ### Step 4 — Capture learnings (delegated validation)
 
