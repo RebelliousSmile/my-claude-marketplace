@@ -2,6 +2,18 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [6.10.0] — 2026-12-09
+
+### Added
+
+- **`alias forge` reprend au tour k depuis le disque (#34).** L'état de la boucle vit dans `forge.md`, à côté de `plan.md` :
+  un tour par ligne (`open`, `routed`, `corrected`, `closed`), les constats portés avec leur preuve, les reçus, le dernier
+  arrêt. Relancé en session neuve, `forge #N` reprend au tour où le run précédent s'est arrêté, sans refaire les phases `done` ;
+  le plafond de 3 corrections et le test « ne converge pas » comptent les tours des sessions précédentes, et le rapport garde
+  les mêmes champs. Un plan absent ou illisible, un plan déjà revu sans registre, un format inconnu ou des phases de
+  correction sans `review.md` ou `challenge.md` arrêtent `forge` avant toute écriture, avec leur motif.
+  `endtask` compte `forge.md` parmi les fichiers du plan suivis par Git.
+
 ## [6.9.2] — 2026-12-09
 
 ### Fixed
