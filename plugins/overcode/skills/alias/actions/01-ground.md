@@ -31,7 +31,8 @@ Execute the following workflow verbatim.
    | Deal-breaker showing the issue itself cannot hold against the current code | Stop; report it and propose `delve #N` |
    | Suggestion within the issue's scope | Apply it in this round; it never opens a round on its own |
    | Suggestion outside the scope | Note |
-   | To decide | Question for the user, in the report |
+   | To decide, with a recommendation | Apply the recommendation in this round with the plan's other fixes; it never opens a round on its own. Reported as *settled*, with the recommendation and its reason |
+   | To decide, without a recommendation | Question for the user, in the report |
    | Already handled in an earlier round | Reported, never handled again |
 
 6. **Stop** at the first round without a deal-breaker, at a deal-breaker against the issue, or after 5 rounds: pause and report.
@@ -42,7 +43,7 @@ Execute the following workflow verbatim.
 | --- | --- |
 | Plan | path |
 | Challenge | path of `challenge.md` |
-| Rounds | per round: deal-breakers, suggestions applied, To decide |
+| Rounds | per round: deal-breakers, suggestions applied, To decide settled by a recommendation, To decide open |
 | Notes | out-of-scope suggestions, findings dropped for lack of evidence |
 | Open To decide | count; the questions close the message (transversal rules) |
 | Stop | no deal-breaker, issue to revise, or round cap |

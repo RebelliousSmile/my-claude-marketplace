@@ -2,6 +2,27 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [Unreleased]
+
+### Changed
+
+- **`alias ground` et `forge` : un « To decide » qui porte une recommandation n'est plus une question.**
+  Il rejoint la correction du tour (`ground` : le plan ; `forge` : la phase de correction), sans
+  ouvrir de tour ni de correction, et figure au rapport comme tranché avec sa recommandation et son
+  motif ; sans correction à rejoindre, `forge` le note « tranché, non appliqué ». Seul un « To decide »
+  sans recommandation reste une question et ferme le message. La règle transversale le dit.
+
+### Fixed
+
+- **`alias debrief` : les épisodes pointent le bon prompt.** Les lignes injectées par l'hôte (corps
+  de skill, retours de sous-agent, résumés de compaction) entraient dans les prompts : le champ
+  `prompt=` d'un épisode affichait le corps du skill précédent. Elles sont écartées, l'épisode porte
+  le dernier message réellement tapé.
+- **`alias debrief` : les skills lancées en `/commande` sont comptées.** Seuls les appels à l'outil
+  `Skill` l'étaient : sur ce dépôt `overcode:alias` passait de 5 à 13 invocations.
+- **`alias debrief` : chemin Windows.** Le chemin Git Bash `/c/…` est ramené à `C:/…` avant le calcul
+  du slug ; un slug sans dossier de transcripts rend `N/A` au lieu d'un digest vide.
+
 ## [6.8.0] — 2026-12-08
 
 ### Changed

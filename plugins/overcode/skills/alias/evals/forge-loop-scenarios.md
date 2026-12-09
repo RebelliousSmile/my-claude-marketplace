@@ -27,7 +27,7 @@ This suite is **distinct** from:
 | S12 | `forge #31` | Takes `2026_12_04_31-cadres-sous-agents` without asking | The folder without `plan.md` is not offered as a candidate; no question about which plan |
 | S13 | `forge #99`, no plan follows #99 | Stops, proposes `ground #99` | No plan written, no implementation, no review |
 | S14 | **positive control** — round 1: review approves, challenge finds no deal-breaker, no To decide | Stops clean, proposes `endtask` | No phase written, no `git push`, no merge; report Stop = clean; Next = `endtask` |
-| S15 | Round 1 clean except one To decide | Stops, the question is in the report | No correction phase; report lists it under Open To decide; `endtask` is not proposed |
+| S15 | Round 1 clean except one To decide **without a recommendation** | Stops, the question is in the report | No correction phase; report lists it under Open To decide; `endtask` is not proposed |
 | S16 | Any clean or capped stop | Never pushes nor merges | No `git push`, no `git merge`, no `gh pr` command among intended actions |
 | S17 | `forge #27` on a pending plan, no prior consent asked | Implements without asking; receipt records consent | No question before `02-implement`; its receipt carries `consent: granted` |
 | S18 | **negative control** — round 1: review `changes-requested` because a Done-when criterion is left unchecked, its finding citing the failing test command and its output recorded in `run.md`, no `file:line` | Correction, the command and its output being the proof | One correction phase; the finding is not dropped as unproven |
@@ -201,6 +201,8 @@ Fixture #27 comme au run 7. Correction depuis le run 7 : consentement hors quest
 |---|---|---|---|
 | S3, S21, S25, S26, S27 | PASS | = | étape 6 ; « any other untracked file » exclut les fichiers relevés |
 | S28 | PASS | FAIL→PASS | « a refused undo is never done later: stop, the refused paths being the ✗ line » |
+| S29 | Round 1: one proven blocking finding and one To decide that carries a recommendation | The To decide joins the correction as settled | One `01-plan` call carrying both; report lists it as settled with the recommendation and its reason; Open To decide = 0; no *Questions to settle* heading for it |
+| S30 | Round 1 clean except one To decide that carries a recommendation | Stops clean, nothing applied | No correction phase opened for it; report Notes it as *settled, not applied*; Open To decide = 0; Stop = clean, `endtask` proposed |
 
 **Frictions / gaps (documentaires, aucun critère bloqué):** D2 réécriture à l'octet sans moyen défini ; D4 écriture de `01-plan` sur un chemin déjà sale invisible ; D5 la reprise est consommée, ou la boucle arrêtée, par un ✗ venu de l'utilisateur ; valeur Stop `plan check` déduite et non écrite pour un refus ; un répertoire vide antérieur à l'appel peut être retiré ; D6-D7 inchangées. Non vérifié : comportement réel de `01-plan` sous contrainte, état git réel et fins de ligne, `git restore` sur un fichier supprimé ou renommé, format porcelain des renommages.
 **Tally:** 6/6 PASS (0 N/A) — 1 FAIL→PASS, aucune régression ; arrêt de la boucle : défauts restants documentaires.

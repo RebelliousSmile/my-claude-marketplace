@@ -30,7 +30,8 @@ Execute the following workflow verbatim. A proof is a `file:line`, or a command 
    | Review finding or unmet criterion that keeps the verdict from `approve`, with its proof | Into the round's correction |
    | Challenge deal-breaker against the issue, with its proof | Into the round's correction |
    | Either of the two above without proof | Note: dropped for lack of evidence |
-   | To decide | Question for the user, in the report |
+   | To decide, with a recommendation | Joins the round's correction, reported as *settled* with the recommendation and its reason; without a correction to join, Note: settled, not applied |
+   | To decide, without a recommendation | Question for the user, in the report |
    | Other review finding, or suggestion within the issue's scope | Joins the round's correction; without one, Note |
    | Suggestion outside the scope | Note |
 
@@ -44,7 +45,7 @@ Execute the following workflow verbatim. A proof is a `file:line`, or a command 
 | Plan | path, with the phases each correction added; on a plan-check stop, the ✗ line |
 | Review | path of `review.md`, final verdict |
 | Challenge | path of `challenge.md` |
-| Rounds | per round: corrections, findings joined, To decide |
+| Rounds | per round: corrections, findings joined, To decide settled by a recommendation, To decide open |
 | Notes | out-of-scope suggestions, findings dropped for lack of evidence, findings and in-scope suggestions left without a correction to join |
 | Open To decide | count; the questions close the message (transversal rules) |
 | Stop | clean, unresolved, issue unreadable, implement stop (its reason), replan needed, no work, plan check, issue to revise, no convergence, or correction cap |

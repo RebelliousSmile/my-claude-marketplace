@@ -42,8 +42,13 @@ import json, os, glob, re, sys, time, collections
 cwd, days, nsess, scope = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 cut = (time.time() - days * 86400) * 1000
 root = os.path.expanduser("~/.claude/projects")
+gb = re.match(r"^/([a-zA-Z])(/.*)?$", cwd)   # Git Bash /c/Users/x is C:/Users/x for Claude Code
+if gb and sys.platform in ("win32", "cygwin", "msys"):
+    cwd = gb.group(1).upper() + ":" + (gb.group(2) or "/")
 slug = re.sub(r"[^a-zA-Z0-9]", "-", cwd)
 dirs = sorted(glob.glob(f"{root}/*")) if scope == "global" else [f"{root}/{slug}"]
+if scope != "global" and not os.path.isdir(dirs[0]):
+    sys.exit(f"N/A: no transcript directory for slug {slug}")
 
 CORRECT = re.compile(
     r"\b(non|nope|pas du tout|toujours pas|pas ça|je t'ai dit|je t'avais dit|tu n'as pas|"
@@ -52,6 +57,8 @@ CORRECT = re.compile(
 INTERRUPT = re.compile(r"\[Request interrupted", re.I)
 INJECTED = re.compile(r"^\s*(<system-reminder|<command-(message|name|args)|<local-command|Caveat:)", re.I)
 ATTACH = re.compile(r"^\s*\[(Image|Pasted text|Screenshot) ?#?\d*\]\s*$", re.I)
+CMD = re.compile(r"<command-name>/?([^<\s]+)</command-name>(?:\s*<command-args>(.*?)</command-args>)?", re.S)
+SKILL_BODY = re.compile(r"^\s*Base directory for this skill:")
 APOS = str.maketrans({"’": "'", "‘": "'", "ʼ": "'"})
 
 files = []
@@ -73,6 +80,7 @@ for p in files:
     agents = collections.Counter()
     episodes = []
     active_episode = None
+    pending_cmd = None    # typed slash command awaiting its skill body
     interrupts = 0
     first = last = None
     pend = {}             # tool_use id -> tool name
@@ -111,9 +119,29 @@ for p in files:
                             active_episode["reads"].append(read_path.rsplit("/skills/", 1)[-1])
                     if name in ("Task", "Agent"):
                         agents[str(inp.get("subagent_type") or "?")] += 1
+        if d.get("type") == "user" and (d.get("isMeta") or d.get("isCompactSummary")):
+            # injected by the host (skill body, hand-back, compaction summary): never a typed prompt
+            body = c if isinstance(c, str) else " ".join(
+                b.get("text", "") for b in (c or []) if isinstance(b, dict) and b.get("type") == "text")
+            if pending_cmd and SKILL_BODY.match(body):   # a typed slash command that loaded a skill
+                cts, cname, cargs = pending_cmd
+                typed = f"/{cname} {cargs}".strip().translate(APOS)
+                prompts.append((cts, typed))
+                skills.append((cts, cname))
+                active_episode = {
+                    "ts": cts, "name": cname, "prompt": typed,
+                    "errors": [], "correction": None, "reads": []}
+                episodes.append(active_episode)
+            pending_cmd = None
+            continue
         if d.get("type") == "user":
             if isinstance(c, str):
-                if not INJECTED.match(c):
+                cm = CMD.search(c)
+                if cm:                                   # typed slash command: a skill only if its body follows
+                    pending_cmd = (ts, cm.group(1), (cm.group(2) or "").strip())
+                    active_episode = None
+                elif not INJECTED.match(c):
+                    pending_cmd = None
                     normalized = c.translate(APOS)
                     prompts.append((ts, normalized))
                     if (active_episode is not None and active_episode["correction"] is None
@@ -138,6 +166,7 @@ for p in files:
                         if INTERRUPT.search(txt):
                             interrupts += 1
                         elif not INJECTED.match(txt):
+                            pending_cmd = None
                             normalized = txt.translate(APOS)
                             prompts.append((ts, normalized))
                             if (active_episode is not None and active_episode["correction"] is None
@@ -192,9 +221,9 @@ print("skill chains:", ", ".join(f"{k} x{v}" for k, v in pair_all.most_common(10
 PY
 ```
 
-Substitute the working directory, the day count, the session count, and the scope into the four arguments, in that order. A duration depth passes its day count and the session cap of 40; a count depth passes that count and the default 30-day window.
+Substitute the working directory, the day count, the session count, and the scope into the four arguments, in that order. The working directory is the one Claude Code names, `C:\…` on Windows: under Git Bash `$PWD` is `/c/…` and the script maps it back, and a slug with no transcript directory ends the probe with `N/A`, never an empty digest. Run `python3`, else `python` where only that one exists. A duration depth passes its day count and the session cap of 40; a count depth passes that count and the default 30-day window.
 
-The digest is the only transcript material that enters context. It carries, per session: the title, the time span, the prompt count, the compaction and interrupt counts, the tool histogram, the ordered skill chain, the sub-agents, the tool errors grouped by tool with six one-line excerpts, timestamped correction/terse prompts, and up to six evidence-ranked skill episodes (correction first, then errors). An episode names the invoking prompt, error count, next correction-shaped prompt, and directly observed skill-file reads; it does not carry an assistant answer or prove success. System reminders, command wrappers, and attachment markers are filtered out of the prompt counts, and typographic apostrophes are normalized so the French correction patterns match.
+The digest is the only transcript material that enters context. It carries, per session: the title, the time span, the prompt count, the compaction and interrupt counts, the tool histogram, the ordered skill chain, the sub-agents, the tool errors grouped by tool with six one-line excerpts, timestamped correction/terse prompts, and up to six evidence-ranked skill episodes (correction first, then errors). An episode names the invoking prompt, error count, next correction-shaped prompt, and directly observed skill-file reads; it does not carry an assistant answer or prove success. System reminders, command wrappers, attachment markers and every line the host injects (`isMeta`: skill bodies and sub-agent hand-backs; compaction summaries) are filtered out of the prompt counts, so an episode's `prompt` is the last message the user actually typed before the skill. A slash command the user typed counts as a skill invocation, and its own text is the episode's prompt, once its skill body follows; the `Skill` tool calls are counted as before. Typographic apostrophes are normalized so the French correction patterns match.
 
 ### Step 3 — Resolve availability, provenance, and the bounded contract sample
 
