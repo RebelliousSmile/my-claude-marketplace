@@ -110,6 +110,14 @@ List the folders `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_audit/` of the project 
 
 A row is kept when the file of its `Location` (backticks removed, cut at the first `:`) equals a Step 3 target path or lies under it. A row on any other file is left out: not passed, not counted.
 
+### Step 3d — Second pass of the day
+
+Applies when today's folder `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_audit/` already holds a `code-quality.md`: the delegation would overwrite it, and the write cannot be undone afterwards. That report is read as the previous audit (Step 3c).
+
+1. Resolve `aidd-dev:04-audit` and its `code-quality` pillar first. When either is unavailable, stop as Step 4 does, with no question.
+2. Put in the receipt that today's folder will be overwritten, and ask the user to confirm before Step 4. No copy of the report is set aside: the `Location` of the rows it holds stays the reference of the renvois.
+3. On a refusal or no answer, stop before Step 4: no delegation, nothing written, and say that the folder of the first pass is intact.
+
 ### Step 4 — Delegate to aidd-dev:04-audit
 
 Resolve `aidd-dev:04-audit` from the host's available-skills catalogue and read its complete
