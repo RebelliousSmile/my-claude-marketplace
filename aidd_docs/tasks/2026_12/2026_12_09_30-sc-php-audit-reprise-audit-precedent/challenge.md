@@ -50,3 +50,30 @@ Aim: le plan corrigé au tour 1 tient face aux cinq Done-when de #30, sans défa
 - Les gardes de jetons ajoutent un fichier à la carte `required` de `sc-php-fse-behave.mjs` sans autre registre à tenir à jour (`tools/eval/sc-php-fse-behave.mjs:13-35`, lu) ; `01-audit.md` n'est cité par aucune autre garde (`grep 01-audit tools/eval/*.mjs`, aucune sortie).
 - Les cinq Done-when ont chacun un scénario (S1/S2, S3/S4, S5, S6, S7) et une tâche de phase 2 ; S8 couvre la contrainte de lecture seule.
 - Le pas 3c reste après 3b : les arrêts sans délégation de Step 3 ont lieu avant toute question.
+
+## Round 3
+
+Aim: la branche livrée tient face aux cinq Done-when de #30 : reprise par renvoi, corrigés écartés, décompte au reçu, raison d'absence, périmètre, confirmation avant écrasement.
+
+### Deal breakers
+
+- None
+
+### To decide
+
+- Un audit précédent qui est lui-même un rapport de reprise ne donne plus à `aidd-dev:04-audit` le texte du défaut : ses lignes repris portent en `Issue` un renvoi (`Resumed from <chemin>, <Location>`, texte non recopié, contrainte dure de #30), et Step 4 ne transmet que `Location` et `Issue` de chaque ligne gardée ; au troisième audit de la série (cas courant d'un suivi) ou au second passage du jour, « le même défaut est toujours dans le même fichier » ne se juge plus que par la `Location`, donc un défaut nouveau placé à la même ligne se compte repris et un défaut déplacé se compte corrigé, evidence `plugins/sc-php/skills/audit/actions/01-audit.md:134-138` (lit « `Location` and `Issue` »), et `reprise-scenarios.md` run 3, écart 1 (les `Issue` du second passage sont des renvois qui se désignent eux-mêmes), lus → faut-il demander à `aidd-dev:04-audit` de suivre le renvoi de la ligne gardée vers le rapport cité pour lire le texte, en lecture seule, et de juger sur ce texte (recommandé : sans lui le décompte du suivi récurrent n'est pas fondé ; coût : une phrase au Step 4, et le renvoi vers un rapport déplacé ou écrasé retombe sur la `Location` seule, ce que le Non-goal de pérennité accepte) ?
+
+### Suggestions
+
+- Une ligne précédente dont la `Location` ne se coupe pas proprement (chemin absolu ou de lecteur `C:\…`, plusieurs `file:line` dans une cellule) est écartée sans trace, et le reçu dit alors `no finding in scope` alors que le rapport en contenait, evidence `01-audit.md:111` (« cut at the first `:` », lu) → ajouter au reçu le nombre de lignes du rapport précédent écartées par le filtre (`<k> of <N> rows out of scope`), pour que l'écart se voie.
+- Le décompte n'a pas de forme imposée, le reçu le retrouve « par sa forme » (`reprise-scenarios.md` run 3, écart 4, lu) → nommer dans l'instruction de Step 4 le libellé exact de la ligne de liste (`- **Reprise**: <n> repris, <m> corrigés, <k> nouveaux`), pour que le reçu la reconnaisse sans dépendre de l'exécutant.
+
+### Holds
+
+- Les arrêts de Step 3 (scan sans projet PHP, `--scope` sans bloc, périmètre WordPress vide) précèdent 3c et 3d : aucune question de confirmation n'est posée avant eux, `01-audit.md:21-27, 74-80` face à `:101-119`, lus.
+- Step 3d vérifie `aidd-dev:04-audit` avant de demander : l'utilisateur ne confirme pas un écrasement qui n'a pas lieu, `01-audit.md:117`, lu.
+- La question n'est posée que si `code-quality.md` du jour existe : le dossier du jour qui ne porte qu'un autre pilier n'est pas écrasé et ne déclenche rien, `01-audit.md:114`, lu.
+- Refus ou absence de réponse : arrêt avant Step 4, donc aucune écriture ; la délégation est la seule étape qui écrit, `grep` des écritures dans `01-audit.md` et `SKILL.md` : seule la règle « Never write or modify a previous audit » les nomme, lu.
+- Aucun appelant ne lance l'audit sans interlocuteur : `setup`, `sniff` et `bruno` ne font que le nommer, `grep "sc-php:audit"` sur ces trois fichiers, aucune invocation en chaîne.
+- La garde `sc-php-fse-behave.mjs` rougit quand un jeton de 01-audit disparaît (jeton `no finding in scope` altéré → sortie 1, restauré → sortie 0, essai de la phase 2) : la reprise ne se perd pas en silence au prochain remaniement du fichier.
+- Un audit d'un autre pilier plus récent est sauté, et le décompte écrit comme ligne de liste passe `validate-audit.cjs` (round 1, essais A, sortie 0 ; run 3 de la preuve réelle, sortie 0).
