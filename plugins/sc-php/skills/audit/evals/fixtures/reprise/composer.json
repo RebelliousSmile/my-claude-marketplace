@@ -1,0 +1,6 @@
+{
+  "name": "demo/reprise",
+  "type": "project",
+  "require": { "php": ">=8.1" },
+  "autoload": { "psr-4": { "Demo\\": "src/" } }
+}
