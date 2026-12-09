@@ -2,6 +2,17 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [6.9.2] — 2026-12-09
+
+### Fixed
+
+- **`alias debrief` : les refus de hook sont montrés (#32).** Chaque refus `PreToolUse:<Outil> hook error: [<commande>]: <motif>`
+  a sa rubrique : un refus par outil et par motif, avec le nombre, la skill en cours (« aucune » sinon) et le motif entier,
+  six lignes au plus puis `+ n autres refus`. Un refus n'est jamais classé en erreur d'environnement. Un lancement d'agent
+  ou de skill refusé n'est plus compté comme démarré. La lecture des transcriptions est en UTF-8 quel que soit
+  l'encodage de la console : une correction accentuée (« ça marche pas ») est reconnue et un caractère non écrivable
+  ne fait plus perdre le digest.
+
 ## [6.9.1] — 2026-12-09
 
 ### Fixed
