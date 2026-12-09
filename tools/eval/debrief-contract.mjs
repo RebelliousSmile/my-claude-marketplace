@@ -17,6 +17,13 @@ const router = read(routerPath);
 const scenarios = JSON.parse(read(scenariosPath));
 const tokenScenarios = read(tokenScenariosPath);
 const failures = [];
+// The digest runs under the Windows locale (cp1252), not the UTF-8 one the host may inherit.
+const digestEnv = (home) => {
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  delete env.PYTHONUTF8;
+  delete env.PYTHONIOENCODING;
+  return { ...env, PYTHONUTF8: '0', PYTHONIOENCODING: 'cp1252', LC_ALL: 'C', PYTHONCOERCECLOCALE: '0' };
+};
 const requireText = (body, needle, label) => {
   if (!body.includes(needle)) failures.push(`${label}: missing ${needle}`);
 };
@@ -44,6 +51,13 @@ for (const needle of [
   'The CLI is the only source of exact token figures',
   '`aidd-context:12-cook` `token-optimization` recipe',
   'Cache volume is a distribution, not waste by itself',
+  'PreToolUse:<Tool> hook error: [<command>]: <reason>',
+  'enters neither the skill chain, the sub-agents nor an episode',
+  'A hook refusal is not a sandbox refusal',
+  'it is never classed as environment',
+  'The `Hook refusals` rubric stays under `--focus frictions`',
+  '`Coverage` carries the refusal count',
+  "a hook refusal's reason, shown whole, is the one exception",
 ]) requireText(action, needle, 'action');
 
 for (const needle of [
@@ -51,6 +65,10 @@ for (const needle of [
   '| Skill | Ownership | Evidence | Contract finding | Allowed action |',
   '## Token use',
   '`exact via aidd-telemetry` / `partial via aidd-telemetry` / `contextual proxies only',
+  '### Hook refusals',
+  '| Tool | Skill | Count | Motif |',
+  '+ <n> autres refus',
+  '<n> hook refusals',
 ])
   requireText(template, needle, 'template');
 for (const needle of ['qualité', '`--skill`', 'usage des tokens']) requireText(router, needle, 'router');
@@ -86,7 +104,7 @@ else {
   if (syntax.status !== 0) failures.push(`extractor: invalid Python (${syntax.stderr.trim()})`);
   for (const needle of [
     '"correction": None', '"reads": []', 'emit("skill episodes:")',
-    'active_episode = None',
+    'active_episode = None', 'HOOK_REFUSAL', 'launched',
   ])
     requireText(python, needle, 'extractor');
 
@@ -113,7 +131,7 @@ else {
     writeFileSync(join(transcriptDir, 'session.jsonl'), `${rows.map(JSON.stringify).join('\n')}\n`);
     const run = spawnSync('python3', [scriptPath, '/work/project', '30', '8', 'project'], {
       encoding: 'utf8',
-      env: { ...process.env, HOME: temp, USERPROFILE: temp, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+      env: digestEnv(temp),
       timeout: 5000,
     });
     if (run.status !== 0) failures.push(`extractor: fixture exit ${run.status} (${run.stderr.trim()})`);
@@ -140,6 +158,20 @@ const row = {
   }] } }),
   said: (n, text) => ({ type: 'assistant', timestamp: stamp(n), message: { content: [{ type: 'text', text }] } }),
   skill: (n, id, skill) => row.tool(n, id, 'Skill', { skill }),
+  // The result a hook leaves when it refuses a call: tool_use_error, `PreToolUse:<tool> hook error: [<command>]: <reason>`.
+  refusal: (n, id, tool, reason, hook = 'node C:/hooks/guard.cjs') => row.result(
+    n, id, `<tool_use_error>PreToolUse:${tool} hook error: [${hook}]: ${reason}\n</tool_use_error>`),
+};
+// A real transcript answers every call: one left without a result here gets a successful one right after it.
+// A call whose result comes later in the rows stays waiting until then.
+const settle = (rows) => {
+  const answered = new Set(rows.flatMap((r) => (Array.isArray(r.message?.content) ? r.message.content : [])
+    .filter((b) => b.type === 'tool_result').map((b) => b.tool_use_id)));
+  return rows.flatMap((r, i) => (Array.isArray(r.message?.content) ? r.message.content : [])
+    .filter((b) => b.type === 'tool_use' && !answered.has(b.id))
+    .reduce((out, b) => [...out, { type: 'user', timestamp: r.timestamp, message: { content: [{
+      type: 'tool_result', tool_use_id: b.id, is_error: false, content: 'ok',
+    }] } }], [r]));
 };
 const runFixture = (label, sessions, depth = '8') => {
   const temp = mkdtempSync(join(tmpdir(), 'debrief-contract-'));
@@ -150,12 +182,12 @@ const runFixture = (label, sessions, depth = '8') => {
     mkdirSync(dir, { recursive: true });
     sessions.forEach(({ name, rows, mtime }) => {
       const file = join(dir, `${name}.jsonl`);
-      writeFileSync(file, `${rows.map(JSON.stringify).join('\n')}\n`);
+      writeFileSync(file, `${settle(rows).map(JSON.stringify).join('\n')}\n`);
       if (mtime) utimesSync(file, mtime, mtime);
     });
     const done = spawnSync('python3', [scriptPath, '/work/project', '30', depth, 'project'], {
       encoding: 'utf8',
-      env: { ...process.env, HOME: temp, USERPROFILE: temp, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+      env: digestEnv(temp),
       timeout: 5000,
     });
     if (done.status !== 0) failures.push(`${label}: fixture exit ${done.status} (${done.stderr.trim()})`);
@@ -283,6 +315,118 @@ if (python) {
   const rankingDeny = runFixture('ranking deny rule', [{ name: 'rank-deny', rows: crowdedDeny }]);
   expectIn(rankingDeny, ['overcode:other | prompt='], 'fixture ranking deny rule');
   forbidIn(rankingDeny, 'overcode:first | prompt=', 'fixture ranking deny rule');
+
+  // Encoding: the digest reads and prints UTF-8 whatever the local code page.
+  corrected('correction under cp1252', null, 'ça marche pas');
+  const glyphs = runFixture('glyphs', [{ name: 'glyph', rows: [row.prompt(0, '→ 😀'), row.said(1, 'ok')] }]);
+  expectIn(glyphs, ['> 08:00 → 😀', '## aggregate'], 'fixture glyphs');
+
+  // Hook refusals: a hook's refusal is a trace of its own, not a tool error and not a launch.
+  const refused = (label, steps, extra = []) => runFixture(label, [{ name: label, rows: episode(label, steps, extra) }]);
+  const agentCall = (n, id) => row.tool(n, id, 'Agent', { subagent_type: 'lecteur', prompt: 'p' });
+  const countLines = (out, start) => out.split('\n').filter((line) => line.startsWith(start)).length;
+
+  const agentRefusal = refused('refusal agent', [
+    agentCall(2, 'a1'), row.refusal(3, 'a1', 'Agent', 'motif\nsur deux lignes'),
+  ]);
+  expectIn(agentRefusal, [
+    'hook refusals: 1\n  # Agent x1 | skill=overcode:alias | motif sur deux lignes\n',
+    'errors=0 | env=0',
+  ], 'fixture refusal agent');
+  forbidIn(agentRefusal, 'agents:', 'fixture refusal agent');
+  forbidIn(agentRefusal, 'tool errors:', 'fixture refusal agent');
+  forbidIn(agentRefusal, '</tool_use_error>', 'fixture refusal agent');
+
+  const skillRefusal = refused('refusal skill', [
+    row.skill(2, 's1', 'overcode:other'), row.refusal(3, 's1', 'Skill', 'motif de skill'),
+  ]);
+  expectIn(skillRefusal, [
+    'skills: overcode:alias\n', '  # Skill x1 | skill=overcode:alias | motif de skill\n',
+  ], 'fixture refusal skill');
+  forbidIn(skillRefusal, 'overcode:other', 'fixture refusal skill');
+  forbidIn(skillRefusal, 'overcode:alias -> ', 'fixture refusal skill');
+
+  const lone = runFixture('refusal lone skill', [{ name: 'lone', rows: [
+    row.prompt(0, 'lis la skill'), row.skill(1, 'l1', 'overcode:alias'), row.refusal(2, 'l1', 'Skill', 'motif seul'),
+  ] }]);
+  expectIn(lone, ['skills: none\n', '  # Skill x1 | skill=aucune | motif seul\n'], 'fixture refusal lone skill');
+  forbidIn(lone, '  @ ', 'fixture refusal lone skill');
+
+  const tools = refused('refusal tools', [
+    row.tool(2, 't1', 'Bash', { command: 'ls' }), row.refusal(3, 't1', 'Bash', 'pas de ls'),
+    row.tool(4, 't2', 'mcp__x__call', {}), row.refusal(5, 't2', 'mcp__x__call', 'pas de mcp'),
+  ]);
+  expectIn(tools, [
+    '  # Bash x1 | skill=overcode:alias | pas de ls\n',
+    '  # mcp__x__call x1 | skill=overcode:alias | pas de mcp\n',
+  ], 'fixture refusal tools');
+
+  const commands = refused('refusal commands', [
+    agentCall(2, 'c1'), row.refusal(3, 'c1', 'Agent', 'même motif', 'node C:/Users/x/hooks/g.cjs'),
+    agentCall(4, 'c2'), row.refusal(5, 'c2', 'Agent', 'même motif', '/opt/h'),
+    agentCall(6, 'c3'), row.refusal(7, 'c3', 'Agent', 'même motif', 'bash -c "a]b"'),
+  ]);
+  expectIn(commands, ['  # Agent x3 | skill=overcode:alias | même motif\n'], 'fixture refusal commands');
+  if (countLines(commands, '  # ') !== 1) failures.push('fixture refusal commands: expected one group');
+
+  const delayed = refused('refusal delay', [
+    agentCall(2, 'd1'),
+    row.refusal(3, 'd1', 'Agent', 'hook timed out after 30s, a deny rule (**/x/**) applies'),
+  ]);
+  expectIn(delayed, ['errors=0 | env=0', '  # Agent x1 |'], 'fixture refusal delay');
+
+  const quoted = refused('refusal quoted', [
+    row.tool(2, 'q1', 'Bash', { command: 'cat transcript.jsonl' }),
+    row.result(3, 'q1', 'Exit code 1\nPreToolUse:Agent hook error: [x]: motif cité'),
+    row.tool(4, 'q2', 'Bash', { command: 'false' }), row.result(5, 'q2', 'Exit code 2 … hook …'),
+  ]);
+  expectIn(quoted, ['tool errors: Bashx2', 'errors=2 | env=0', 'hook refusals: 0\n'], 'fixture refusal quoted');
+  forbidIn(quoted, '  # ', 'fixture refusal quoted');
+
+  const grouped = refused('refusal groups', [
+    agentCall(2, 'g1'), row.refusal(3, 'g1', 'Agent', 'même motif'),
+    agentCall(4, 'g2'), row.refusal(5, 'g2', 'Agent', 'même motif'),
+    agentCall(6, 'g3'), row.refusal(7, 'g3', 'Agent', 'même motif'),
+    row.skill(8, 'g4', 'overcode:other'), row.refusal(9, 'g4', 'Skill', 'autre motif'),
+  ]);
+  expectIn(grouped, [
+    '  # Agent x3 | skill=overcode:alias | même motif\n',
+    '  # Skill x1 | skill=overcode:alias | autre motif\n',
+    'hook refusals: 4\n  # Agent',
+  ], 'fixture refusal groups');
+
+  const many = refused('refusal overflow', Array.from({ length: 8 }, (_, i) => [
+    agentCall(2 + 2 * i, `o${i}`), row.refusal(3 + 2 * i, `o${i}`, 'Agent', `motif ${i}`),
+  ]).flat());
+  expectIn(many, ['  # + 2 autres refus\n'], 'fixture refusal overflow');
+  if (countLines(many, '  # Agent') !== 6) failures.push('fixture refusal overflow: expected six printed groups');
+
+  const twoSkills = runFixture('refusal two skills', [{ name: 'two', rows: [
+    row.prompt(0, 'lis la skill'),
+    row.skill(1, 'w1', 'overcode:a'), agentCall(2, 'w2'), row.refusal(3, 'w2', 'Agent', 'même motif'),
+    row.skill(4, 'w3', 'overcode:b'), agentCall(5, 'w4'), row.refusal(6, 'w4', 'Agent', 'même motif'),
+  ] }]);
+  expectIn(twoSkills, ['  # Agent x2 | skill=overcode:a,overcode:b | même motif\n'], 'fixture refusal two skills');
+
+  // Calls issued together are answered later: a skill still waiting for its result is not running, and a refused one never stays running.
+  const parallel = runFixture('refusal parallel', [{ name: 'par', rows: [
+    row.prompt(0, 'lance les essais'),
+    agentCall(1, 'p1'), agentCall(2, 'p2'), row.skill(3, 'p3', 'overcode:a'), row.skill(4, 'p4', 'overcode:b'),
+    row.refusal(5, 'p1', 'Agent', 'même motif'), row.refusal(6, 'p2', 'Agent', 'même motif'),
+    row.refusal(7, 'p3', 'Skill', 'motif de skill'), row.refusal(8, 'p4', 'Skill', 'motif de skill'),
+    row.tool(9, 'p5', 'Bash', { command: 'ls' }), row.result(10, 'p5', 'Exit code 1 absent'),
+  ] }]);
+  expectIn(parallel, [
+    '  # Agent x2 | skill=aucune | même motif\n',
+    '  # Skill x2 | skill=aucune | motif de skill\n',
+    'skills: none\n',
+    'tool errors: Bashx1\n',
+  ], 'fixture refusal parallel');
+  forbidIn(parallel, 'skill episodes', 'fixture refusal parallel');
+
+  const longReason = 'm'.repeat(600);
+  const long = refused('refusal long', [agentCall(2, 'x1'), row.refusal(3, 'x1', 'Agent', longReason)]);
+  expectIn(long, [`| ${longReason}\n`], 'fixture refusal long');
 }
 
 if (failures.length) {
