@@ -27,6 +27,10 @@ Le signal FSE de sc-php (`theme.json` ou `patterns/*.php`) n'est pas la définit
 
 `01-audit.md` interdit aux lentilles de refaire les contrôles de `fse-lint.mjs` hors des parties `unverified`, qui ne donnent qu'une ligne par segment PHP. Toute règle sur une forme produite par PHP s'écrit dans le pivot `fse-patterns.md`, dont « Deterministic counterpart » la rend à la revue.
 
+## Reprise d'un audit précédent (#30)
+
+`01-audit.md` (Step 3c et 3d) lit le dernier `code-quality.md` du projet et le transmet à `aidd-dev:04-audit` par une instruction. Le renvoi se loge dans la cellule `Issue` du tableau `Findings`, les corrigés et le décompte `<n> repris, <m> corrigés, <k> nouveaux` en lignes de liste sous `Coverage` : `validate-audit.cjs` rejette toute colonne ajoutée au tableau (`table header differs from the template`) et tout titre ajouté sous `Coverage`, et accepte les lignes de liste. Toute évolution de la reprise reste dans ces deux emplacements.
+
 ## Patterns de thème côté WordPress
 
 Relevé dans `wordpress-develop` trunk (#29) : `patterns/` est parcouru à toute profondeur, hors entrées cachées, `CVS`, `node_modules`, `vendor` et `bower_components` ; un fichier sans `Slug` ou sans `Title` n'est pas enregistré ; les en-têtes se lisent dans les 8 premiers Ko ; un thème enfant peut reprendre le slug d'un pattern du parent, le sien l'emporte (ce n'est pas un doublon à signaler). Le signal du pivot FSE (`sniff` Step 4c : `theme.json` ou `patterns/*.php`, du thème ou de son parent) ne descend pas dans les sous-dossiers : sans `theme.json`, un thème dont tous les patterns sont en sous-dossier n'active pas à lui seul le pivot, alors que le linter les vérifie.

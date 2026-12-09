@@ -38,6 +38,10 @@ Constaté le 2026-11-04 sur `overcode:control` (journal des lots, L8 et L9). L'a
 
 Le run se joue donc en deux passes d'agents neufs : la suite entière, puis, après retouche, les scénarios touchés, **y compris ceux dont une action citée a changé** (L4, parce que `03-stop` avait gagné une étape de rattrapage). Un critère obtenu par bon sens, sans instruction qui le porte, est un FAIL.
 
+## Une preuve réelle déroulée par l'auteur est une preuve faible
+
+Établi le 2026-12-09 (#30, `reprise-scenarios.md` run 3). Une preuve réelle d'un comportement délégué, déroulée par la session qui a écrit les consignes, n'est pas indépendante. Le chemin de refus (« sans confirmation, rien n'est écrit ») s'y réduit à la consigne : le scénario fournit lui-même la réponse et aucun processus n'exécute l'arrêt. Le consigner comme preuve faible, jamais comme PASS plein.
+
 ## Une fixture sensible à git se rejoue hors de tout dépôt
 
 Établi le 2026-12-04 (#27). Quand la règle testée dépend de l'état git, la fixture lue sur place est toujours suivie par le dépôt du marketplace : elle passe par la branche « git » quoi qu'elle prétende tester. La copier hors de tout dépôt, et faire `git init` sur la copie pour la variante git.
