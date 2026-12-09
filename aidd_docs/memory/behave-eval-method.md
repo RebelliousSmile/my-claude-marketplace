@@ -51,3 +51,7 @@ Même piège pour un refus « aucun constat », sans motif à exiger : la suite 
 ## Une garde d'extracteur se rejoue aussi sur les transcriptions réelles
 
 Établi le 2026-12-09 (#33). Une fixture verte ne couvre que ce qu'elle écrit : la garde `debrief-contract` passait alors que le refus de permission d'un hook de règles de refus (`… and a deny rule (**/secrets/**) names that file …`) restait compté dans `errors`, vu seulement au digest réel (épisode `errors=2`). Rejouer l'extracteur sur les transcriptions du dépôt et lire le libellé des erreurs non classées avant de conclure. La preuve par mutation d'une fixture est posée dans `design-plugin.md` (« une garde s'y prouve en la cassant »).
+
+## Une garde Python ne reproduit un défaut d'encodage que sous un environnement forcé
+
+Établi le 2026-12-09 (#32). Une garde qui lance du Python ne rend un défaut de codage rouge que si elle force `PYTHONUTF8=0`, `PYTHONIOENCODING=cp1252`, `LC_ALL=C`, `PYTHONCOERCECLOCALE=0`, sans hériter de `PYTHONUTF8` ni de `PYTHONIOENCODING` (`tools/eval/debrief-contract.mjs:23-25`). Un `open()` sans `encoding` ne plante pas sous cp1252, il décode autrement : `ça marche pas` ne correspond plus et `→ 😀` devient illisible. La garde `debrief-contract` sortait alors en 0 sur le code d'avant ; elle n'est rouge (rc=1 avant le code, verte après) qu'avec cet environnement.
