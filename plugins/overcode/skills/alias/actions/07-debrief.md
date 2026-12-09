@@ -39,6 +39,7 @@ Claude Code writes one transcript per session in `~/.claude/projects/<slug>/<ses
 timeout 10 python3 - "$PWD" 30 8 project <<'PY'
 import json, os, glob, re, sys, time, collections
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # the digest is UTF-8 whatever the local code page
 cwd, days, nsess, scope = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 cut = (time.time() - days * 86400) * 1000
 root = os.path.expanduser("~/.claude/projects")
@@ -58,6 +59,7 @@ NON_HEAD = re.compile(r"^\W*non\b", re.I)
 LIST_HEAD = re.compile(r"^\s*(?:\d+[.)]|\d+\s+(?:oui|non|ok)\b)", re.I)
 INVITE = re.compile(r"si tu veux|dis-moi|dites-moi|à vous de", re.I)
 ENV_TEXT = re.compile(r"timed? ?out|timeout|ETIMEDOUT|-32001|Permission for this action was denied|auto mode classifier|deny rule", re.I)
+HOOK_REFUSAL = re.compile(r"^\s*(?:<tool_use_error>)?PreToolUse:(\S+) hook error: \[(.*?)\]: (.*)", re.S)
 ENV_CMD = re.compile(r"\bvalidate", re.I)
 INTERRUPT = re.compile(r"\[Request interrupted", re.I)
 INJECTED = re.compile(r"^\s*(<system-reminder|<command-(message|name|args)|<local-command|Caveat:)", re.I)
@@ -91,6 +93,23 @@ def shell_reads(cmd):
     return [m.replace("\\", "/") for m in SKILL_MD.findall(seg)]
 
 
+def hook_refusal(body):
+    """(tool, whole reason) when the result is a hook's refusal: its shape alone says so, never the hook's name or path."""
+    m = HOOK_REFUSAL.match(body)
+    if not m:
+        return None
+    reason = re.sub(r"\s*</tool_use_error>\s*$", "", m.group(3))
+    return m.group(1), re.sub(r"\s+", " ", reason).strip()
+
+
+def drop(items, obj):
+    """Remove one object from a list by identity: equal entries are not the same call."""
+    for i, x in enumerate(items):
+        if x is obj:
+            del items[i]
+            return
+
+
 files = []
 for d in dirs:
     for p in glob.glob(f"{d}/*.jsonl"):
@@ -115,8 +134,11 @@ def read_session(p):
     interrupts = 0
     first = last = None
     pend = {}             # tool_use id -> (tool name, input)
+    launched = {}         # tool_use id -> what a refusal of that call must undo, until its result comes back
+    prev, dead = {}, set()   # episode -> the one running before it; episodes a refusal withdrew
+    refusals = []         # (tool, whole reason, skill running before the refusal)
     asked = False         # the assistant's last text ended on a question or an invitation
-    for line in open(p, errors="ignore"):
+    for line in open(p, encoding="utf-8", errors="replace"):
         try:
             d = json.loads(line)
         except Exception:
@@ -142,12 +164,15 @@ def read_session(p):
                     pend[b.get("id")] = (name, inp)
                     if name in ("Skill", "SlashCommand"):
                         skill_name = str(inp.get("skill") or inp.get("command") or "?")
-                        skills.append((ts, skill_name))
-                        active_episode = {
+                        entry = (ts, skill_name)
+                        skills.append(entry)
+                        before, active_episode = active_episode, {
                             "ts": ts, "name": skill_name,
                             "prompt": prompts[-1][1] if prompts else "",
                             "errors": [], "env": [], "correction": None, "reads": []}
                         episodes.append(active_episode)
+                        launched[b.get("id")] = ("skill", before, active_episode, entry)
+                        prev[id(active_episode)] = before
                     if name == "Read" and active_episode is not None:
                         read_path = str(inp.get("file_path") or inp.get("path") or "").replace("\\", "/")
                         if "/skills/" in read_path and read_path.endswith(".md"):
@@ -155,7 +180,9 @@ def read_session(p):
                     if name in ("Bash", "PowerShell") and active_episode is not None:
                         active_episode["reads"].extend(shell_reads(str(inp.get("command") or "")))
                     if name in ("Task", "Agent"):
-                        agents[str(inp.get("subagent_type") or "?")] += 1
+                        kind = str(inp.get("subagent_type") or "?")
+                        agents[kind] += 1
+                        launched[b.get("id")] = ("agent", kind)
         if d.get("type") == "user" and (d.get("isMeta") or d.get("isCompactSummary")):
             # injected by the host (skill body, hand-back, compaction summary): never a typed prompt
             body = c if isinstance(c, str) else " ".join(
@@ -192,11 +219,31 @@ def read_session(p):
                     if not isinstance(b, dict):
                         continue
                     if b.get("type") == "tool_result":
+                        undo = launched.pop(b.get("tool_use_id"), None)   # the call has its result: no longer waiting
                         if b.get("is_error"):
                             body = b.get("content")
                             if isinstance(body, list):
                                 body = " ".join(x.get("text", "") for x in body if isinstance(x, dict))
                             tool, tinp = pend.get(b.get("tool_use_id"), ("?", {}))
+                            refused = hook_refusal(str(body))
+                            if refused:   # a hook's refusal: not a tool error, not an environment error, and the call never ran
+                                if undo and undo[0] == "skill":
+                                    _, before, made, entry = undo
+                                    drop(skills, entry)
+                                    drop(episodes, made)
+                                    dead.add(id(made))
+                                elif undo:
+                                    agents[undo[1]] -= 1
+                                    if agents[undo[1]] <= 0:
+                                        del agents[undo[1]]
+                                while active_episode is not None and id(active_episode) in dead:
+                                    active_episode = prev.get(id(active_episode))   # never leave a withdrawn episode running
+                                running = active_episode   # a skill call still waiting for its own result is not running yet
+                                waiting = {id(u[2]) for u in launched.values() if u[0] == "skill"}
+                                while running is not None and (id(running) in waiting or id(running) in dead):
+                                    running = prev.get(id(running))
+                                refusals.append((refused[0], refused[1], running["name"] if running else "aucune"))
+                                continue
                             errors.append((tool, re.sub(r"\s+", " ", str(body))[:160]))
                             if active_episode is not None:
                                 from_env = bool(ENV_TEXT.search(str(body))) or (
@@ -228,6 +275,18 @@ def read_session(p):
         emit("tool errors:", ", ".join(f"{k}x{v}" for k, v in seen.most_common()))
         for t, e in errors[:6]:
             emit(f"  ! {t}: {e}")
+    if refusals:
+        groups = {}
+        for tool, reason, skill in refusals:
+            group = groups.setdefault((tool, reason), {"n": 0, "skills": []})
+            group["n"] += 1
+            if skill not in group["skills"]:
+                group["skills"].append(skill)
+        emit("hook refusals:", len(refusals))
+        for (tool, reason), group in list(groups.items())[:6]:
+            emit(f"  # {tool} x{group['n']} | skill={','.join(group['skills'])} | {reason}")
+        if len(groups) > 6:
+            emit(f"  # + {len(groups) - 6} autres refus")
     corr = [(ts, re.sub(r'\s+', ' ', t)[:150]) for ts, t, corrective in prompts
             if corrective and not INTERRUPT.search(t)]
     if corr:
@@ -251,11 +310,11 @@ def read_session(p):
             reads = ",".join(dict.fromkeys(episode["reads"])) or "none"
             emit(f"  @ {(episode['ts'] or '?')[11:16]} {episode['name']} | prompt={prompt}"
                  f" | errors={len(episode['errors'])} | env={len(episode['env'])} | correction={correction} | reads={reads}")
-    return {"prompts": len(prompts), "lines": out, "tools": tools, "skills": skills}
+    return {"prompts": len(prompts), "lines": out, "tools": tools, "skills": skills, "refusals": len(refusals)}
 
 
 tool_all, skill_all, pair_all = collections.Counter(), collections.Counter(), collections.Counter()
-kept = skipped = 0
+kept = skipped = refused_all = 0
 for p in files:
     session = read_session(p)
     if not session["prompts"]:
@@ -263,6 +322,7 @@ for p in files:
         continue
     print("\n".join(session["lines"]))
     kept += 1
+    refused_all += session["refusals"]
     tool_all.update(session["tools"])
     skills = session["skills"]
     skill_all.update(n for _, n in skills)
@@ -278,12 +338,13 @@ if skipped:
 print("tools:", ", ".join(f"{k}x{v}" for k, v in tool_all.most_common(15)) or "none")
 print("skills:", ", ".join(f"{k}x{v}" for k, v in skill_all.most_common(20)) or "none")
 print("skill chains:", ", ".join(f"{k} x{v}" for k, v in pair_all.most_common(10)) or "none")
+print("hook refusals:", refused_all)
 PY
 ```
 
 Substitute the working directory, the day count, the session count, and the scope into the four arguments, in that order. The working directory is the one Claude Code names, `C:\…` on Windows: under Git Bash `$PWD` is `/c/…` and the script maps it back, and a slug with no transcript directory ends the probe with `N/A`, never an empty digest. Run `python3`, else `python` where only that one exists. A duration depth passes its day count and the session cap of 40; a count depth passes that count and the default 30-day window.
 
-The digest is the only transcript material that enters context. It carries, per session: the title, the time span, the prompt count, the compaction and interrupt counts, the tool histogram, the ordered skill chain, the sub-agents, the tool errors grouped by tool with six one-line excerpts, timestamped correction/terse prompts, and up to six evidence-ranked skill episodes (correction first, then errors other than environment). An episode names the invoking prompt, the number of errors other than environment and the number of environment errors (delay, permission, validator), next correction-shaped prompt, and directly observed skill-file reads (a `Read` in any path style, or a `Bash`/`PowerShell` command that opens the file: never a write, an in-place edit, or a diff filtered by `head`); it does not carry an assistant answer or prove success. System reminders, command wrappers, attachment markers and every line the host injects (`isMeta`: skill bodies and sub-agent hand-backs; compaction summaries) are filtered out of the prompt counts, so an episode's `prompt` is the last message the user actually typed before the skill. A slash command the user typed counts as a skill invocation, and its own text is the episode's prompt, once its skill body follows; the `Skill` tool calls are counted as before. A correction is a prompt that contradicts or redoes the work; the answer to a numbered list (`1. ok 2. non`) and a `non` that answers a question or an invitation of the assistant are not corrections. Typographic apostrophes are normalized so the French correction patterns match.
+The digest is the only transcript material that enters context. It carries, per session: the title, the time span, the prompt count, the compaction and interrupt counts, the tool histogram, the ordered skill chain, the sub-agents, the tool errors grouped by tool with six one-line excerpts, timestamped correction/terse prompts, the hook refusals grouped by tool and whole reason (count, running skill or `aucune`, six groups at most then `# + <n> autres refus`), and up to six evidence-ranked skill episodes (correction first, then errors other than environment). A hook refusal is recognised by its shape alone, `PreToolUse:<Tool> hook error: [<command>]: <reason>` at the head of an error result, whatever the hook's name or path; it never enters `tool errors`, an episode's errors or environment errors, and a refused `Skill`, `Task` or `Agent` call enters neither the skill chain, the sub-agents nor an episode. `## aggregate` ends on the refusal total, zero included. An episode names the invoking prompt, the number of errors other than environment and the number of environment errors (delay, permission, validator), next correction-shaped prompt, and directly observed skill-file reads (a `Read` in any path style, or a `Bash`/`PowerShell` command that opens the file: never a write, an in-place edit, or a diff filtered by `head`); it does not carry an assistant answer or prove success. System reminders, command wrappers, attachment markers and every line the host injects (`isMeta`: skill bodies and sub-agent hand-backs; compaction summaries) are filtered out of the prompt counts, so an episode's `prompt` is the last message the user actually typed before the skill. A slash command the user typed counts as a skill invocation, and its own text is the episode's prompt, once its skill body follows; the `Skill` tool calls are counted as before. A correction is a prompt that contradicts or redoes the work; the answer to a numbered list (`1. ok 2. non`) and a `non` that answers a question or an invitation of the assistant are not corrections. Typographic apostrophes are normalized so the French correction patterns match.
 
 ### Step 3 — Resolve availability, provenance, and the bounded contract sample
 
@@ -323,7 +384,7 @@ Interpret the official `totals`, `rows`, and `coverage` fields through the bound
 
 Work only from the digest, the availability/provenance inventory, the bounded contracts selected in Step 3, and the optional official telemetry report from Step 4. Each finding names its evidence.
 
-**Frictions.** What cost time. Read `tool errors`, `interrupts`, `compactions`, and `correction-shaped prompts`. Group by cause, not by occurrence. Distinguish a one-off from a pattern: a signal seen in a single session is an anecdote, the same signal across two or more sessions is a finding. An error excerpt is not automatically waste: an episode's `env` count (delay, permission refusal, validator report) is context, never a ranked cost; exclude an expected negative test, deliberate probe, sandbox refusal, or ambiguous failure from ranked cost unless the episode proves avoidable rework. A compaction supports excessive session load, but not one unique cause; name competing explanations unless the episode evidence discriminates them.
+**Frictions.** What cost time. Read `tool errors`, `interrupts`, `compactions`, and `correction-shaped prompts`. Group by cause, not by occurrence. Distinguish a one-off from a pattern: a signal seen in a single session is an anecdote, the same signal across two or more sessions is a finding. An error excerpt is not automatically waste: an episode's `env` count (delay, permission refusal, validator report) is context, never a ranked cost; exclude an expected negative test, deliberate probe, sandbox refusal, or ambiguous failure from ranked cost unless the episode proves avoidable rework. A compaction supports excessive session load, but not one unique cause; name competing explanations unless the episode evidence discriminates them. A hook refusal is not a sandbox refusal: the exclusion above never applies to it and it is never classed as environment, even when its reason cites a delay or a permission. It is a `Hook refusals` rubric of its own, one row per tool and reason with the whole reason and the running skill; show it without concluding to a defect of that skill.
 
 **Skills.** How the skill surface was actually used. Compare invocations against capabilities proven available at that session date. Report selection, repetition, and work apparently done by hand only when an episode names the intent and the available skill covers it. A long tool list with no skill is a candidate for inspection, not proof that a skill was missed. Do not call a repeated invocation redundant without evidence that the first invocation had already completed the same job.
 
@@ -341,13 +402,13 @@ Work only from the digest, the availability/provenance inventory, the bounded co
 
 ### Step 6 — Fill and display
 
-Fill [the debrief template](../assets/debrief.md) and display it exactly once. With `--focus`, keep only the requested axis section; the header, `Change this first`, `Recommendations` and `Coverage` always stay, each restricted to the retained axis. With `--focus skills`, omit skill quality; with `--focus skill-quality`, omit skill usage. With another focus, do not probe or render tokens.
+Fill [the debrief template](../assets/debrief.md) and display it exactly once. With `--focus`, keep only the requested axis section; the header, `Change this first`, `Recommendations` and `Coverage` always stay, each restricted to the retained axis. With `--focus skills`, omit skill quality; with `--focus skill-quality`, omit skill usage. With another focus, do not probe or render tokens. The `Hook refusals` rubric stays under `--focus frictions`; under any other focus it is omitted and `Coverage` carries the refusal count.
 
 - Lead with the single change that would have saved the most time in the window, stated as an action the user can take now.
 - Rank recommendations by observed cost — frequency times the time visibly lost — not by how easy they are to apply.
 - Each recommendation carries its evidence inline: session id, date, and the signal it rests on.
 - Report coverage honestly: number of sessions read, number of sessions without a prompt skipped, window, and what was unavailable (`N/A` probes). A thin window produces a short report, not an inflated one.
-- Never quote more than a line of user prose, never a tool result body, never file contents. The report describes process, not work product.
+- Never quote more than a line of user prose, never a tool result body (a hook refusal's reason, shown whole, is the one exception), never file contents. The report describes process, not work product.
 - Never grade the user and never grade the assistant. Findings are mechanical: a signal, its frequency, its cost, its fix.
 - Never infer intent that no signal supports. When two readings of a signal are equally supported, say so in one clause and keep both.
 - Every skill-quality row states ownership, evidence level, and allowed action. Editorial or functional changes are exclusive to `my-marketplace`; an external limitation is never silently rewritten as user error.

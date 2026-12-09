@@ -109,7 +109,7 @@ Le pendant méthodologique de `previously`. Là où `previously` répond « où 
 
 Six axes :
 
-- **Blocages** — erreurs d'outils, interruptions, compactions et corrections, sans transformer automatiquement chaque erreur en temps perdu.
+- **Blocages** — erreurs d'outils, interruptions, compactions et corrections, sans transformer automatiquement chaque erreur en temps perdu. Les refus de hook ont leur propre rubrique : un refus par outil et par motif, avec la skill en cours (ou « aucune ») et le motif entier, jamais écarté comme règle de bac à sable ni classé en erreur d'environnement. Un lancement refusé n'est pas compté comme démarré : il n'entre ni dans les agents, ni dans la chaîne de skills, ni dans les épisodes. Les transcripts se lisent en UTF-8 quel que soit l'encodage local ; un caractère non écrivable ne fait jamais perdre le digest.
 - **Usage des skills** — sélection, répétition et travail apparemment fait à la main, seulement lorsque l'intention et la disponibilité historique sont prouvées.
 - **Qualité des skills** — jusqu'à trois contrats actifs sont comparés aux épisodes observés. Les changements rédactionnels ou fonctionnels sont réservés aux skills de `my-marketplace` ; une skill externe ne produit qu'un conseil d'invocation, un adaptateur local ou un candidat upstream.
 - **Prompts** — formes récurrentes et reformulations étayées ; l'absence de correction n'est jamais présentée comme une preuve de succès.
