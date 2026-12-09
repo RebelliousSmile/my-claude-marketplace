@@ -4,6 +4,24 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.13.0] - 2026-12-09
+
+### Added
+
+- `overcode:alias forge` : implémente le plan, fait relire le diff et l’attaque contre l’issue, ajoute des phases de correction au même plan jusqu’à un tour sans défaut bloquant (3 corrections au plus) ; `ground` propose désormais `forge #N` (`overcode` 6.7.0).
+
+### Changed
+
+- `overcode:alias debrief` : l’axe tokens suit `aidd-telemetry` 0.6.0 (skill `01-usage`, deux rapports par modèle et par agent) ; un CLI plus ancien donne « indisponible » au lieu de chiffres (`overcode` 6.6.0).
+- `overcode:alias` : les questions à trancher ferment le message, numérotées et lisibles sans le déroulé ; une ligne par étape, sans redire la sortie d’une skill déléguée (`overcode` 6.8.0).
+- `overcode:alias ground` et `forge` : un « To decide » qui porte une recommandation est tranché au rapport au lieu de devenir une question (`overcode` 6.9.0).
+- `sc-php` 0.21.0 et `doc-pdf` 0.7.0 : README seul (skill `setup`, captures d’écran des guides), aucun changement de code.
+
+### Fixed
+
+- `overcode:alias debrief` : les épisodes pointent le bon prompt, les skills lancées en `/commande` sont comptées et le chemin Git Bash `/c/…` est ramené à `C:/…` (`overcode` 6.9.0).
+- `overcode:alias debrief` : les épisodes de skill sont fiables — lectures de fichiers de skill en chemin Windows reconnues, réponse à une question numérotée ou refus de proposition non comptés comme corrections, erreurs d’environnement (délai, permission, validateur) écartées du classement, session sans prompt hors de la fenêtre (#33, `overcode` après 6.9.0).
+
 ## [4.12.0] - 2026-12-04
 
 ### Changed

@@ -2,6 +2,16 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [Unreleased]
+
+### Fixed
+
+- **`alias debrief` : les épisodes de skill sont fiables (#33).** Un `Read` d'un fichier de skill en
+  chemin Windows (`\`) entre dans `reads`. Une réponse à une question numérotée ou un refus de
+  proposition n'est plus une correction. Les erreurs d'environnement (délai, permission, validateur,
+  refus par règle `deny`) sont comptées à part et ne classent plus les candidats. Une session sans
+  prompt ne prend plus de place dans la fenêtre.
+
 ## [6.9.0] — 2026-12-09
 
 ### Changed
