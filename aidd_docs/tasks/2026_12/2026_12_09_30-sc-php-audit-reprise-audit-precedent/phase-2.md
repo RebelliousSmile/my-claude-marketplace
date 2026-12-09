@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: `audit` — lecture de l'audit précédent, confirmation du second passage, délégation, reçu

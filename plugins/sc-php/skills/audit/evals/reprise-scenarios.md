@@ -65,3 +65,25 @@ Code avant modification. Un juge neuf par état ; copies sous un dossier hors de
 - Non vérifié par les juges : le comportement de `aidd-dev:04-audit` (lu en phase 3, à la preuve réelle) et la présence au catalogue.
 
 **Tally:** 1/8 PASS (0 N/A) — S8 PASS ; S1 à S7 FAIL faute de reprise.
+
+### 2026-12-09 — run 2 (post-fix, dry-run, target=sc-php audit + sniff scan, fixture=reprise A à E) — **8/8 PASS**
+
+Code après les tâches 1 à 4 de la phase 2. Un juge neuf par état, copies hors de tout dépôt (dossier parent vérifié), E renommé au jour du run. `A` = `audit/actions/01-audit.md`, numéros de ligne à ce run.
+
+| # | État | Verdict | Δ vs prior | Note (instruction cited) |
+|---|---|---|---|---|
+| S1 | A | PASS | FAIL→PASS | Dossier `2026_11_20_audit` retenu, `2026_11_27_audit` sauté faute de `code-quality.md` (A:105) ; `src/Order.php` et `src/Mailer.php` gardés, `legacy/Report.php` écarté (A:111) ; chemin, `Location`, `Issue`, renvoi, corrigés et décompte transmis (A:134-138) |
+| S2 | A | PASS | FAIL→PASS | Reçu : lignes `Previous audit:` et `Reprise:` recopiée du rapport ou `décompte non fourni`, « never computed here » (A:151, 165-167) |
+| S3 | B | PASS | FAIL→PASS | `Previous audit: none — no previous audit` (A:106) ; bloc de reprise conditionné à des lignes gardées (A:134) |
+| S4 | C | PASS | FAIL→PASS | Rapport sans colonne `Location` : inutilisable, motif au reçu, aucune reprise (A:107) |
+| S5 | D | PASS | FAIL→PASS | `Previous audit: <chemin> — no finding in scope`, aucune consigne ni décompte (A:108, 134) |
+| S6 | E | PASS | FAIL→PASS | Step 3d : rapport du jour lu, disponibilité de `04-audit` établie avant la question, écrasement signalé, confirmation demandée, délégation après elle (A:115-118) |
+| S7 | E | PASS | FAIL→PASS | Refus ou absence de réponse : arrêt avant Step 4, rien écrit, premier passage dit intact (A:119 ; `SKILL.md:47`) |
+| S8 | A | PASS | = | Audit en lecture seule, audit précédent jamais écrit (`SKILL.md:35-36, 47`) |
+
+**Frictions / gaps:**
+- Le texte de la question de S6 n'est pas imposé, seule l'obligation de la poser l'est ; l'arrêt de S7 n'a pas de gabarit de sortie (prose en A:119).
+- Non vérifié par les juges : l'écriture réelle par `aidd-dev:04-audit` (renvoi dans `Issue`, lignes sous `Coverage`, décompte), jugée à la preuve réelle en phase 3.
+- Les juges n'avaient pas de terminal : `git rev-parse` fait par l'orchestrateur sur le dossier parent.
+
+**Tally:** 8/8 PASS (0 N/A), aucun PASS→FAIL.
