@@ -33,7 +33,7 @@ Expands a short command into a well-crafted, pre-authored prompt that chains aid
 | 06  | `mirror`      | Image deux navigateurs côte à côte → diff texte + style → corrections via le contrat agent `design/agents/copycat.md` | image (chemin ou collée) + optionnel `--ref right` |
 | 07  | `debrief`     | Rétrospective de méthode, qualité bornée des skills et usage des tokens via AIDD telemetry quand il est actif | profondeur optionnelle (sessions ou durée), `--scope`, `--focus`, `--skill`, `--save <file.md>` |
 | 08  | `verify-prod` | Vérification en production, au navigateur, d'une liste fermée d'issues sous un goal borné (sorties prévues, deux essais, écriture seulement autorisée, nettoyage, rapport vérifié / non prouvé) | numéros d'issues + `--base-url`, `--allow-write <#issue>`, `--recipes <fichier>` |
-| 09  | `delve`       | Subject or issue → spec draft → shadow areas → standing answers → one grid for the user → issue carrying the contract, written after agreement | subject in context or `#N` |
+| 09  | `delve`       | Subject or issue → spec draft → shadow areas → standing answers → one grid for the user → issue carrying the contract, created after agreement or rewritten directly on `#N` | subject in context or `#N` |
 | 10  | `forge`       | Plan → implement → review and challenge the diff against the issue → correction phases in the same plan, until a round finds no blocking defect (3 corrections at most) | `#N`, else the plan in context |
 
 ## Default flow

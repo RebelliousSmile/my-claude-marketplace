@@ -25,7 +25,7 @@ Pendant le déroulé, un alias tient une ligne par étape. Toute question qu'il 
 | [`mirror`](#mirror) | image deux navigateurs → diff → corrections via le contrat agent `design/agents/copycat.md` | une image |
 | [`debrief`](#debrief) | transcripts + télémétrie AIDD optionnelle → méthode, qualité des skills et tokens | profondeur optionnelle, `--scope`, `--focus`, `--skill`, `--save <fichier.md>` |
 | [`verify-prod`](#verify-prod) | recettes du projet → goal borné → vérification au navigateur → nettoyage → rapport | numéros d'issues, `--base-url`, `--allow-write <#issue>`, `--recipes <fichier>` |
-| [`delve`](#delve) | sujet ou issue → spec brouillon → zones d'ombre → tours avec l'utilisateur → issue contrat, écrite après accord | un sujet en conversation ou `#N` |
+| [`delve`](#delve) | sujet ou issue → spec brouillon → zones d'ombre → tours avec l'utilisateur → issue contrat, créée après accord ou réécrite directement sur `#N` | un sujet en conversation ou `#N` |
 
 ---
 
@@ -59,7 +59,7 @@ Un écart observé dans le produit n'est pas un sujet à cadrer : il part vers `
 
 Les réponses de principe sont écrites par l'utilisateur, jamais par `delve` : `~/.claude/delve-answers.md` (`~/.codex/` sur Codex) et, par projet, `aidd_docs/delve-answers.md`, qui l'emporte sur la même situation. Chaque ligne d'un tableau `| ID | Situation | Answer |` est un principe. Sans ces fichiers, la grille fonctionne avec les seules recommandations.
 
-L'issue est rendue depuis le gabarit `assets/issue-contract.md` : ce que le changement doit atteindre, jamais comment. Avant toute écriture, `delve` montre le titre, le corps, les doublons possibles, l'opération GitHub exacte et la suppression des brouillons, puis attend un accord explicite. Après l'écriture, la spec et le rapport de zones d'ombre sont supprimés : l'issue est la seule autorité.
+L'issue est rendue depuis le gabarit `assets/issue-contract.md` : ce que le changement doit atteindre, jamais comment. À la création, `delve` montre avant d'écrire le titre, le corps, les doublons possibles, l'opération GitHub exacte et la suppression des brouillons, puis attend un accord explicite. Lancé sur `#N`, il réécrit le corps de cette issue sans attendre : l'invocation désigne l'issue à faire évoluer, GitHub garde l'ancien corps dans l'historique d'édition, et le rapport montre le corps écrit. Une exécution annulée par l'utilisateur n'écrit rien. Après l'écriture, la spec et le rapport de zones d'ombre sont supprimés : l'issue est la seule autorité.
 
 ## `endtask`
 

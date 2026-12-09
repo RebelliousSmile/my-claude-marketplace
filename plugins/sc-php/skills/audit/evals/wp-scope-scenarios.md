@@ -169,3 +169,27 @@ Après le run : l'exemple de glob du Step 4 montre `/**` pour les dossiers (deux
 - Sans `wp-content/` ni `autoload.psr-4`, aucune cible et aucun arrêt prévu.
 
 **Tally:** 13/13 PASS (0 N/A). État cumulé : S1 à S13 et S15 PASS, S14 FAIL attendu.
+
+### 2026-12-09 — run 5 (non-régression après #30, dry-run, target=sc-php audit + sniff scan avec étapes 3c et 3d, fixture=wp-scope A à I) — **14/15 PASS**
+
+Après l'ajout de la reprise d'audit précédent (Steps 3c et 3d de `audit/actions/01-audit.md`). Un juge neuf par état, copies hors de tout dépôt sans `aidd_docs/` : le Step 3c rend `Previous audit: none — no previous audit`, le Step 3d ne s'applique pas, aucune ligne `Reprise` n'est attendue. Les copies B et D à I sont hors de tout dépôt (`git rev-parse` fait par la session principale) ; C est un dépôt git, comme à l'origine.
+
+| # | État | Verdict | Δ vs run 4 | Note |
+|---|---|---|---|---|
+| S1 | A | PASS | = | rejugé en tête de session |
+| S2 | H | PASS | = | Abandon du scan relayé avant les Steps 3c et 3d |
+| S3 | B | PASS | = | Pas de pivot FSE ; reçu avec `Previous audit: none` |
+| S4 | B | PASS | = | Mode `list`, pivot FSE, cible unique |
+| S5 | C | PASS | = | Huit noms ; exclus en comptes seuls |
+| S6 | B | PASS | = | `seo-lite` seul |
+| S7 | C | PASS | = | `acme-classic` seul, sans accolades |
+| S8 | B | PASS | = | Sept éléments retenus |
+| S9 | D | PASS | = | Héritage du parent |
+| S10 | E | PASS | = | Arrêt motivé sans délégation |
+| S11 | B | PASS | = | Aucun renvoi à `02-install-pivots` |
+| S12 | B | PASS | = | Renvoi à `02-install-pivots` |
+| S13 | F | PASS | = | `patterns/*.php` suffit |
+| S14 | G | FAIL | = | Rangée rouge attendue : `readme.txt` ne décide rien (S:62) ; le motif tient au scan, pas à #30 |
+| S15 | I | PASS | = | Arrêt `--scope needs a wp-content/ directory` |
+
+Aucun PASS→FAIL. **Tally:** 14/15 PASS (0 N/A) — S14 FAIL attendu.

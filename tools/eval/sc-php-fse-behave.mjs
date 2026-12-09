@@ -29,6 +29,8 @@ const required = {
     'text output by PHP', 'A figure describing a changing state is computed',
     'not even as a magic number', 'serialize_block_attributes()', 'judged on its rendered form',
     'It never judges what PHP produces'],
+  'plugins/sc-php/skills/audit/actions/01-audit.md': [
+    'Previous audit', 'Location', 'no previous audit', 'no finding in scope', 'décompte non fourni'],
 };
 for (const [path, needles] of Object.entries(required)) {
   const body = read(path);

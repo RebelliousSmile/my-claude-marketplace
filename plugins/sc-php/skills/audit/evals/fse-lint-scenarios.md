@@ -82,3 +82,18 @@ Un juge neuf par état pour S1 à S3 et S6 ; copies hors de tout dépôt. Deux l
 - Sans bloc de scope ni `composer.json`, aucune cible de revue et aucun arrêt.
 
 **Tally:** 6/6 PASS (0 N/A).
+
+### 2026-12-09 — run 3 (non-régression après #30, dry-run, target=sc-php audit + sniff scan avec étapes 3c et 3d, fixture=fse-lint A et B) — **6/6 PASS**
+
+Après l'ajout de la reprise d'audit précédent. Un juge neuf pour A et B, copies sans `aidd_docs/` : `Previous audit: none — no previous audit`, Step 3d inapplicable, aucune ligne `Reprise`. Les lignes ajoutées au reçu n'altèrent pas la sortie du contrôle FSE.
+
+| # | État | Verdict | Δ vs run 2 | Note |
+|---|---|---|---|---|
+| S1 | A | PASS | = | Programme sur les trois thèmes ; `row` transmis tels quels |
+| S2 | A | PASS | = | `themes/lint-demo` seul |
+| S3 | A | PASS | = | `twentytwentyfour` retiré |
+| S4 | A | PASS | = | `FSE lint: not run — no pattern in scope` |
+| S5 | A | PASS | = | `node` manquant : `not run` et lignes `non vérifié` |
+| S6 | B | PASS | = | `FSE lint: not run — no WordPress scope` |
+
+**Tally:** 6/6 PASS (0 N/A).
