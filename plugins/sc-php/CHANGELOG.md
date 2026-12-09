@@ -1,5 +1,13 @@
 # Changelog — sc-php
 
+## [0.22.0] — 2026-12-09
+
+### Added
+
+- **`audit` reprend le dernier audit `code-quality` du projet (#30).** Le dernier `code-quality.md` (par date de dossier, un dossier sans lui est ignoré) est lu en lecture seule ; ses lignes dans le périmètre sont transmises à `aidd-dev:04-audit` avec le chemin du rapport, leur `Location` et leur `Issue`. Un défaut toujours présent dans le même fichier est repris par un renvoi dans `Issue` (chemin et `Location`, texte non recopié) ; un défaut disparu est consigné en ligne de liste sous `Coverage`, qui porte aussi le décompte `<n> repris, <m> corrigés, <k> nouveaux` ; le reçu le recopie, ou dit « décompte non fourni ». Sans audit précédent, avec un rapport inutilisable (pas de tableau `Findings` à colonne `Location`) ou sans ligne dans le périmètre, le reçu dit pourquoi aucune reprise n'a lieu.
+- **Second passage du jour : confirmation avant d'écraser.** Quand le dossier d'audit du jour porte déjà un `code-quality.md`, l'audit signale l'écrasement au reçu et demande la confirmation avant de déléguer ; refus ou absence de réponse : rien n'est écrit, le premier passage reste intact.
+- Garde `sc-php-fse-behave` : elle lit les jetons de `skills/audit/actions/01-audit.md`. Suite d'évals `reprise` (8 scénarios) et sa fixture.
+
 ## [0.21.0] — 2026-12-04
 
 ### Changed
