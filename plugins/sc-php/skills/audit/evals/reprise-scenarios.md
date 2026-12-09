@@ -87,3 +87,25 @@ Code après les tâches 1 à 4 de la phase 2. Un juge neuf par état, copies hor
 - Les juges n'avaient pas de terminal : `git rev-parse` fait par l'orchestrateur sur le dossier parent.
 
 **Tally:** 8/8 PASS (0 N/A), aucun PASS→FAIL.
+
+### 2026-12-09 — run 3 (preuve réelle, phase 3, target=`aidd-dev:04-audit` 2.10.0 chargé et déroulé, fixture=reprise A sous git) — **observé, 4 constats**
+
+Copie de l'état A hors du dépôt, `git init` puis un commit. Le Step 4 de l'audit modifié est transmis tel quel à `aidd-dev:04-audit` (pilier `code-quality`, périmètre `src/`, lignes gardées `src/Order.php:15` et `src/Mailer.php:14`, consignes de reprise). Le rapport est écrit par la session qui a chargé ce skill, pas par un processus indépendant ; la question de confirmation n'a pas d'interlocuteur réel, la réponse est donnée par le scénario, comme aux runs 1 et 2. Le Step 1 à 3 de l'audit (scan, périmètre) n'est pas rejoué ici : il l'est aux runs 1 et 2.
+
+| Observation | Résultat |
+|---|---|
+| `git status --porcelain` après le premier passage | seul `aidd_docs/tasks/2026_12/` apparaît (non suivi) ; `src/`, `legacy/` et l'audit du 2026-11-20 intacts |
+| Renvoi pour `src/Order.php` | cellule `Issue` : `Resumed from aidd_docs/tasks/2026_11/2026_11_20_audit/code-quality.md, src/Order.php:15`, texte non recopié |
+| `src/Mailer.php` (défaut absent du code) | aucune ligne ouverte ; ligne de liste sous `Coverage` : `Fixed since the previous audit: src/Mailer.php:14 …` |
+| Décompte sous `Coverage` | `1 repris, 1 corrigés, 1 nouveaux` (le nouveau : `src/Order.php:20`, le `5.0`) |
+| `validate-audit.cjs` | sortie 0, aucune colonne ni titre ajouté |
+| Second passage, confirmation donnée, double du premier rapport gardé hors copie | rapport réécrit, `validate-audit.cjs` sortie 0, contenu différent du double ; décompte `2 repris, 0 corrigés, 0 nouveaux` |
+| Second passage, confirmation refusée | aucune écriture : le rapport est resté identique au double (somme de contrôle égale). Preuve faible : l'arrêt est une consigne de l'audit, qu'aucun processus indépendant n'exécutait |
+
+**Écarts constatés (non corrigés, à router) :**
+1. **Renvoi du second passage vers un fichier écrasé.** Au second passage, l'audit précédent est le rapport du jour. Les renvois de la nouvelle `Issue` pointent donc vers `aidd_docs/tasks/2026_12/2026_12_09_audit/code-quality.md`, que cette même écriture remplace : ils se désignent eux-mêmes, et le chemin d'origine (`2026_11_20_audit`) est perdu. Le Non-goal de pérennité couvre un renvoi vers un rapport du jour écrasé, mais pas cette perte de la chaîne.
+2. **Corrigé perdu au second passage.** La ligne `Fixed since the previous audit: src/Mailer.php:14` du premier passage est sous `Coverage`, pas dans le tableau : le second passage ne la voit pas comme ligne gardée et ne la reporte pas. Le premier rapport écrasé était le seul à la porter.
+3. **Le décompte et les renvois n'existent que parce que la consigne les demande.** `04-audit` ne les produit pas de lui-même ; les formes (`Resumed from …`, `Fixed since …`, `<n> repris, <m> corrigés, <k> nouveaux`) sont laissées à l'exécutant, la forme exacte n'est pas imposée.
+4. La ligne de décompte est une ligne de liste libre : rien ne la distingue d'une autre à `Coverage`, le reçu la retrouve par sa forme `<n> repris, …`.
+
+**Tally:** cas heureux et second passage observés sur un rapport qui passe `validate-audit.cjs` ; deux écarts de fond (1 et 2) à router.

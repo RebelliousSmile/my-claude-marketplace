@@ -1,6 +1,6 @@
 ---
 objective: "Un passage de /sc-php:audit sur un projet qui a déjà un audit code-quality reprend ses constats ouverts par renvoi, écarte les corrigés, et le reçu donne le décompte repris / corrigés / nouveaux (issue #30)."
-status: in-progress
+status: implemented
 ---
 
 # Plan: sc-php:audit — reprise d'un audit code-quality précédent
