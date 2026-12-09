@@ -130,7 +130,12 @@ Resolve `aidd-dev:04-audit` from the host's available-skills catalogue and read 
 - an instruction that every loaded pivot be accounted for either by a concrete finding, a
   "reviewed — no finding" coverage note, or an "unscannable" coverage note with its reason;
 - when the check ran, its `row` lines, with an instruction to copy each one unchanged into the report's `Findings` table, in severity order, and to count it in the report header;
-- when the check ran, its `files` and `unverified` lists, with an instruction that on those files, outside the `unverified` parts, the pivot lenses do not repeat its checks (`Title`, `Slug`, `Categories` and `Inserter` headers, slug against filename, duplicate slug within a theme, block delimiters, attribute JSON, text in `wp:html`, bare `li` in `wp:list`): they review the `unverified` parts and every other rule. Every row stays, even where a pivot carve-out would exempt its case.
+- when the check ran, its `files` and `unverified` lists, with an instruction that on those files, outside the `unverified` parts, the pivot lenses do not repeat its checks (`Title`, `Slug`, `Categories` and `Inserter` headers, slug against filename, duplicate slug within a theme, block delimiters, attribute JSON, text in `wp:html`, bare `li` in `wp:list`): they review the `unverified` parts and every other rule. Every row stays, even where a pivot carve-out would exempt its case;
+- when Step 3c kept rows: the path of the previous report and, for each kept row, its `Location` and `Issue`, with these instructions:
+  - a finding whose same defect is still in the same file, whatever its line or severity, is resumed by a renvoi: its `Issue` cell holds the path of the previous report and the previous `Location`, the text not copied;
+  - a kept row whose defect is gone, judged by rereading the code, is not listed among the open findings: it is recorded as a list line under `Coverage`;
+  - `Coverage` also carries one list line with the count `<n> repris, <m> corrigés, <k> nouveaux`; a finding with no equivalent among the previous rows is new;
+  - no column and no heading is added: the validator rejects them.
 
 Preserve the AIDD audit's own report schema and artifact path. Do not introduce a retired reviewer agent type or impose a second scoring rubric on the delegated report.
 
@@ -142,6 +147,8 @@ name the missing capability, and return no substitute generic audit. No report i
 Read the resulting `code-quality.md` artifact. Return its path and a compact delegation receipt
 that maps every loaded pivot to `finding`, `reviewed — no finding`, or `unscannable`. Do not
 copy the report into a competing local report format.
+
+The receipt carries the `Previous audit:` line of Step 3c and, when Step 3d applied, the overwrite line. When rows were kept, it carries the `<n> repris, <m> corrigés, <k> nouveaux` line copied from the report's `Coverage`, or `décompte non fourni` when the report has none; the count is never computed here.
 
 On a WordPress project, end the receipt with the Step 3b result: either the counts by level and the number of `files`, followed by one line per `unverified` entry, or its `not run` lines.
 
@@ -155,6 +162,9 @@ Review scope: app/Http/Controllers/, app/Models/, app/Services/
 <the scan's WordPress scope block, verbatim, when it has one>
 Delegated to: aidd-dev:04-audit / code-quality
 Artifact: <aidd_docs/tasks/.../code-quality.md>
+Previous audit: <aidd_docs/tasks/.../code-quality.md> | none — no previous audit | <path> — unusable, <reason> | <path> — no finding in scope
+Overwrite: <today's folder, confirmed>   (second pass of the day only)
+Reprise: <n> repris, <m> corrigés, <k> nouveaux | décompte non fourni   (only when rows were kept)
 
 Pivot receipt:
   <pivot-path>  <finding | reviewed — no finding | unscannable>
