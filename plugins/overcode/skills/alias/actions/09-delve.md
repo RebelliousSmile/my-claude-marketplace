@@ -2,7 +2,7 @@
 
 Fires the pre-crafted prompt that turns a matured subject into an **issue that carries the contract** (target, constraints, non-goals, done-when), ready for `ground`.
 
-The issue is the only authority. The spec and the shadow report are drafts, deleted once the issue is written. `delve` never plans, never codes, and never writes to GitHub without an explicit agreement.
+The issue is the only authority. The spec and the shadow report are drafts, deleted once the issue is written. `delve` never plans, never codes, and never creates an issue on GitHub without an explicit agreement. Launched on `#N`, it rewrites that issue's body without waiting: the invocation names the issue to evolve.
 
 ## Context required
 
@@ -36,14 +36,15 @@ Execute the following workflow verbatim.
 
    `ok` accepts the first two groups and nothing else; `<n>: <answer>` changes or answers line `<n>`. Wait for the reply. Pass it to `/aidd-pm:04-spec` refine, rerun step 4 and fill again; a further grid holds only the lines left unanswered, the new questions and those a changed answer reopens. Stop at no `- TBD:`, a report with `status: clean` and no line pending, or when the user closes. On closing, a recommendation the user has not accepted goes back to open.
 8. **Render.** Write the title and body from `@../assets/issue-contract.md`, out of the spec. Questions left open when the user closed go under Open Questions. On creation, search the open issues for duplicates (`gh issue list --state open --search "<keywords>"`) and show any match.
-9. **Agreement.** Show the title, the body, the labels, the exact operation (`gh issue create`, or `gh issue edit N --body-file <file>` with a reminder that GitHub keeps the previous body in the edit history) and the deletion of `spec.md` and `spec-shadow-report.md`. Wait for an explicit agreement. Refused: no GitHub write, drafts kept, report and stop.
-10. **Write.** Run the agreed operation, then delete the two drafts, and the task folder when it is left empty.
+9. **Agreement.** Only on creation (no `#N`): show the title, the body, the labels, the exact operation (`gh issue create`) and the deletion of `spec.md` and `spec-shadow-report.md`. Wait for an explicit agreement. Refused: no GitHub write, drafts kept, report and stop. On `#N` there is no agreement: go to step 10.
+10. **Write.** Run the agreed operation (`gh issue create`), or on `#N` `gh issue edit N --body-file <file>`, then delete the two drafts, and the task folder when it is left empty. Cancelled by the user before this step: nothing written, drafts kept.
 
 ## Report
 
 | Field | Value |
 | --- | --- |
 | Issue | URL |
+| Operation | `gh issue create`, or `gh issue edit N` with the body as written and a reminder that GitHub keeps the previous body in the edit history |
 | Grids | number of step-7 grids |
 | Standing answers | row IDs applied, or `none` |
 | Brainstorm | ran or not |
@@ -54,5 +55,5 @@ Execute the following workflow verbatim.
 ## Rules
 
 - Every grid waits for a human reply. Only a standing answer, written by the user, or a recommendation the user accepts settles a question.
-- No GitHub write and no deletion before the explicit agreement of step 9.
+- No `gh issue create` and no deletion of the drafts before the explicit agreement of step 9; `gh issue edit N` runs without it, and the report shows what it wrote. A run the user cancels writes nothing.
 - The brainstorm runs only on an unclear intent and writes no file.

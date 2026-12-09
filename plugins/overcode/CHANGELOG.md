@@ -2,6 +2,16 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [6.11.0] — 2026-12-09
+
+### Changed
+
+- **`alias delve #N` réécrit l'issue sans attendre d'accord.** Lancer `delve` sur une issue demande déjà de la faire
+  évoluer, et GitHub garde l'ancien corps dans l'historique d'édition : l'accord de l'étape 9 ne protège plus que la
+  création (`gh issue create`), qui publie une issue nouvelle. Sur `#N`, `gh issue edit` s'exécute après le dernier tour de
+  grille, le rapport montre le corps écrit et rappelle l'historique, puis les brouillons sont supprimés. Les grilles de
+  questions restent bloquantes, et une exécution annulée par l'utilisateur n'écrit rien.
+
 ## [6.10.0] — 2026-12-09
 
 ### Added
