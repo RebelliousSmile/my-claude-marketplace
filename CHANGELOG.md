@@ -4,6 +4,12 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.13.1] - 2026-12-09
+
+### Fixed
+
+- `overcode:alias debrief` : les refus de hook (`PreToolUse:<Outil> hook error: …`) ont leur rubrique, avec l’outil, la skill en cours et le motif entier, sans être classés en erreurs d’environnement ; un lancement d’agent ou de skill refusé n’est plus compté comme démarré ; la lecture des transcriptions est en UTF-8 quel que soit l’encodage de la console, sans perdre le digest (`overcode` 6.9.2).
+
 ## [4.13.0] - 2026-12-09
 
 ### Added
