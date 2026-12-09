@@ -29,4 +29,4 @@ Les tags `[Fn.m]` des skills renvoient à `aidd_docs/tasks/2026_10/2026_10_28_sc
 
 ## Piège de vérification
 
-`pnpm test` se lance depuis **Bash**. Sous PowerShell, `debrief-contract` (overcode, étranger à `sc-pwsh`) échoue sur deux « extractor fixture: missing … » ; il passe sous Bash. L'échec dépend de l'environnement, pas du diff.
+`pnpm test` se lance depuis **Bash**. `debrief-contract` (overcode, étranger à `sc-pwsh`) ne dépend plus du shell : la garde fixe `HOME` et `USERPROFILE` sur son répertoire temporaire et normalise `\r\n` (`tools/eval/debrief-contract.mjs:116,158,162`, #33) ; avant ce correctif elle échouait sous PowerShell sur « extractor fixture: missing … » et passait sous Bash. Un échec d'une autre garde sous PowerShell reste à confirmer sous Bash avant de l'imputer au diff.

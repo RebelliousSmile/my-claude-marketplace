@@ -14,7 +14,7 @@ Accepted syntax after the `debrief` action selector:
 debrief [<depth>] [--scope project | --scope global] [--focus frictions|skills|skill-quality|prompts|plugins|tokens] [--skill <plugin:skill>] [--save <file.md>]
 ```
 
-- `<depth>` is the optional first positional value: a positive session count or a duration such as `30d`. Default: 8 sessions inside a 30-day window. A duration keeps every session **active** in that window, capped at 40; a count keeps the N most recent sessions whatever their age. A session opened before the window and resumed inside it enters whole, older turns included — its printed `span` shows that, and a finding drawn from such a session dates itself by the span, not by the window.
+- `<depth>` is the optional first positional value: a positive session count or a duration such as `30d`. Default: 8 sessions inside a 30-day window. A duration keeps every session with a prompt that was **active** in that window, capped at 40; a count keeps the N most recent sessions with a prompt, whatever their age. A session without a prompt takes no place. A session opened before the window and resumed inside it enters whole, older turns included — its printed `span` shows that, and a finding drawn from such a session dates itself by the span, not by the window.
 - `--scope project` (default) reads only the transcripts of the current working directory. `--scope global` reads every project's transcripts and attributes each finding to its project.
 - `--focus` is accepted at most once and restricts the report to one axis: `frictions`, `skills`, `skill-quality`, `prompts`, `plugins`, or `tokens`. Without it, all six axes are produced. `skills` means usage and selection; `skill-quality` means the observed contract quality of a bounded sample; `tokens` means exact AIDD telemetry when available plus explicitly labelled contextual proxies.
 - `--skill` is accepted at most once and must be a namespaced skill token such as `overcode:alias`. It restricts `skill-quality` to that skill and is valid with no focus or with `--focus skill-quality`; reject it with another focus.
@@ -51,15 +51,45 @@ if scope != "global" and not os.path.isdir(dirs[0]):
     sys.exit(f"N/A: no transcript directory for slug {slug}")
 
 CORRECT = re.compile(
-    r"\b(non|nope|pas du tout|toujours pas|pas ça|je t'ai dit|je t'avais dit|tu n'as pas|"
+    r"\b(nope|pas du tout|toujours pas|pas ça|je t'ai dit|je t'avais dit|tu n'as pas|"
     r"refais|recommence|annule|revert|undo|c'est faux|ça marche pas|ne marche pas|"
     r"wrong|not what|still broken|doesn't work)\b", re.I)
+NON_HEAD = re.compile(r"^\W*non\b", re.I)
+LIST_HEAD = re.compile(r"^\s*(?:\d+[.)]|\d+\s+(?:oui|non|ok)\b)", re.I)
+INVITE = re.compile(r"si tu veux|dis-moi|dites-moi|à vous de", re.I)
+ENV_TEXT = re.compile(r"timed? ?out|timeout|ETIMEDOUT|-32001|Permission for this action was denied|auto mode classifier|deny rule", re.I)
+ENV_CMD = re.compile(r"\bvalidate", re.I)
 INTERRUPT = re.compile(r"\[Request interrupted", re.I)
 INJECTED = re.compile(r"^\s*(<system-reminder|<command-(message|name|args)|<local-command|Caveat:)", re.I)
 ATTACH = re.compile(r"^\s*\[(Image|Pasted text|Screenshot) ?#?\d*\]\s*$", re.I)
 CMD = re.compile(r"<command-name>/?([^<\s]+)</command-name>(?:\s*<command-args>(.*?)</command-args>)?", re.S)
 SKILL_BODY = re.compile(r"^\s*Base directory for this skill:")
 APOS = str.maketrans({"’": "'", "‘": "'", "ʼ": "'"})
+SHELL_READ = re.compile(r"^\s*(?:rtk\s+)?(?:cat|sed|head|tail|less|bat|Get-Content|gc|type|read)\b")
+SKILL_MD = re.compile(r"(?<![\w-])skills[\\/]([^\s'\"|;&<>]+\.md)")
+CD_PREFIX = re.compile(r"^\s*cd\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s*(?:&&|;)\s*")
+FD_REDIRECT = re.compile(r"\d*>&\d|\d*>>?\s*(?:/dev/null|NUL)\b")
+
+
+def is_correction(text, asked):
+    """One test for a correction: a list answer or a `non` that answers the assistant's question is not one."""
+    if len(text) >= 320:
+        return False
+    if CORRECT.search(text):
+        return True
+    if LIST_HEAD.match(text):
+        return False
+    return bool(NON_HEAD.match(text)) and not asked
+
+
+def shell_reads(cmd):
+    """Skill files a Bash/PowerShell command reads: first segment only, never a write or an in-place edit."""
+    seg = re.split(r"\||&&|;", CD_PREFIX.sub("", cmd, count=1), maxsplit=1)[0]
+    seg = FD_REDIRECT.sub("", seg)
+    if not SHELL_READ.search(seg) or ">" in seg or re.search(r"\bsed\b.*(?:\s-[a-zA-Z]*i\b|--in-place)", seg):
+        return []
+    return [m.replace("\\", "/") for m in SKILL_MD.findall(seg)]
+
 
 files = []
 for d in dirs:
@@ -67,13 +97,14 @@ for d in dirs:
         if os.path.getmtime(p) * 1000 >= cut:
             files.append(p)
 files.sort(key=os.path.getmtime, reverse=True)
-files = files[:nsess]
 
-tool_all, skill_all, pair_all = collections.Counter(), collections.Counter(), collections.Counter()
-for p in files:
+
+def read_session(p):
+    out = []
+    emit = lambda *a: out.append(" ".join(str(x) for x in a))
     title = None
     compacts = 0
-    prompts = []          # (ts, text)
+    prompts = []          # (ts, text, is_correction)
     errors = []           # (tool, excerpt)
     tools = collections.Counter()
     skills = []           # (ts, name)
@@ -83,7 +114,8 @@ for p in files:
     pending_cmd = None    # typed slash command awaiting its skill body
     interrupts = 0
     first = last = None
-    pend = {}             # tool_use id -> tool name
+    pend = {}             # tool_use id -> (tool name, input)
+    asked = False         # the assistant's last text ended on a question or an invitation
     for line in open(p, errors="ignore"):
         try:
             d = json.loads(line)
@@ -101,22 +133,27 @@ for p in files:
         c = m.get("content")
         if d.get("type") == "assistant" and isinstance(c, list):
             for b in c:
+                if isinstance(b, dict) and b.get("type") == "text" and b.get("text"):
+                    atext = str(b.get("text"))
+                    asked = "?" in atext[-400:] or bool(INVITE.search(atext[-300:]))
                 if isinstance(b, dict) and b.get("type") == "tool_use":
                     name, inp = b.get("name"), b.get("input") or {}
                     tools[name] += 1
-                    pend[b.get("id")] = name
+                    pend[b.get("id")] = (name, inp)
                     if name in ("Skill", "SlashCommand"):
                         skill_name = str(inp.get("skill") or inp.get("command") or "?")
                         skills.append((ts, skill_name))
                         active_episode = {
                             "ts": ts, "name": skill_name,
                             "prompt": prompts[-1][1] if prompts else "",
-                            "errors": [], "correction": None, "reads": []}
+                            "errors": [], "env": [], "correction": None, "reads": []}
                         episodes.append(active_episode)
                     if name == "Read" and active_episode is not None:
-                        read_path = str(inp.get("file_path") or inp.get("path") or "")
+                        read_path = str(inp.get("file_path") or inp.get("path") or "").replace("\\", "/")
                         if "/skills/" in read_path and read_path.endswith(".md"):
                             active_episode["reads"].append(read_path.rsplit("/skills/", 1)[-1])
+                    if name in ("Bash", "PowerShell") and active_episode is not None:
+                        active_episode["reads"].extend(shell_reads(str(inp.get("command") or "")))
                     if name in ("Task", "Agent"):
                         agents[str(inp.get("subagent_type") or "?")] += 1
         if d.get("type") == "user" and (d.get("isMeta") or d.get("isCompactSummary")):
@@ -126,11 +163,12 @@ for p in files:
             if pending_cmd and SKILL_BODY.match(body):   # a typed slash command that loaded a skill
                 cts, cname, cargs = pending_cmd
                 typed = f"/{cname} {cargs}".strip().translate(APOS)
-                prompts.append((cts, typed))
+                prompts.append((cts, typed, False))
+                asked = False
                 skills.append((cts, cname))
                 active_episode = {
                     "ts": cts, "name": cname, "prompt": typed,
-                    "errors": [], "correction": None, "reads": []}
+                    "errors": [], "env": [], "correction": None, "reads": []}
                 episodes.append(active_episode)
             pending_cmd = None
             continue
@@ -143,11 +181,12 @@ for p in files:
                 elif not INJECTED.match(c):
                     pending_cmd = None
                     normalized = c.translate(APOS)
-                    prompts.append((ts, normalized))
-                    if (active_episode is not None and active_episode["correction"] is None
-                            and len(normalized) < 320 and CORRECT.search(normalized)):
+                    corrective = is_correction(normalized, asked)
+                    prompts.append((ts, normalized, corrective))
+                    if active_episode is not None and active_episode["correction"] is None and corrective:
                         active_episode["correction"] = normalized
                     active_episode = None
+                    asked = False
             elif isinstance(c, list):
                 for b in c:
                     if not isinstance(b, dict):
@@ -157,10 +196,13 @@ for p in files:
                             body = b.get("content")
                             if isinstance(body, list):
                                 body = " ".join(x.get("text", "") for x in body if isinstance(x, dict))
-                            errors.append((pend.get(b.get("tool_use_id"), "?"),
-                                           re.sub(r"\s+", " ", str(body))[:160]))
+                            tool, tinp = pend.get(b.get("tool_use_id"), ("?", {}))
+                            errors.append((tool, re.sub(r"\s+", " ", str(body))[:160]))
                             if active_episode is not None:
-                                active_episode["errors"].append(re.sub(r"\s+", " ", str(body))[:120])
+                                from_env = bool(ENV_TEXT.search(str(body))) or (
+                                    tool in ("Bash", "PowerShell") and bool(ENV_CMD.search(str(tinp.get("command") or ""))))
+                                active_episode["env" if from_env else "errors"].append(
+                                    re.sub(r"\s+", " ", str(body))[:120])
                     elif b.get("type") == "text":
                         txt = b.get("text", "")
                         if INTERRUPT.search(txt):
@@ -168,37 +210,38 @@ for p in files:
                         elif not INJECTED.match(txt):
                             pending_cmd = None
                             normalized = txt.translate(APOS)
-                            prompts.append((ts, normalized))
-                            if (active_episode is not None and active_episode["correction"] is None
-                                    and len(normalized) < 320 and CORRECT.search(normalized)):
+                            corrective = is_correction(normalized, asked)
+                            prompts.append((ts, normalized, corrective))
+                            if active_episode is not None and active_episode["correction"] is None and corrective:
                                 active_episode["correction"] = normalized
                             active_episode = None
-    print(f"\n## session {os.path.basename(p)[:8]} | {os.path.basename(os.path.dirname(p))}")
-    print(f"title: {title or 'N/A'} | span: {(first or '?')[:16]} -> {(last or '?')[:16]}"
+                            asked = False
+    emit(f"\n## session {os.path.basename(p)[:8]} | {os.path.basename(os.path.dirname(p))}")
+    emit(f"title: {title or 'N/A'} | span: {(first or '?')[:16]} -> {(last or '?')[:16]}"
           f" | prompts: {len(prompts)} | compactions: {compacts} | interrupts: {interrupts}")
-    print("tools:", ", ".join(f"{k}x{v}" for k, v in tools.most_common(10)) or "none")
-    print("skills:", " -> ".join(n for _, n in skills) or "none")
+    emit("tools:", ", ".join(f"{k}x{v}" for k, v in tools.most_common(10)) or "none")
+    emit("skills:", " -> ".join(n for _, n in skills) or "none")
     if agents:
-        print("agents:", ", ".join(f"{k}x{v}" for k, v in agents.most_common()))
+        emit("agents:", ", ".join(f"{k}x{v}" for k, v in agents.most_common()))
     if errors:
         seen = collections.Counter(t for t, _ in errors)
-        print("tool errors:", ", ".join(f"{k}x{v}" for k, v in seen.most_common()))
+        emit("tool errors:", ", ".join(f"{k}x{v}" for k, v in seen.most_common()))
         for t, e in errors[:6]:
-            print(f"  ! {t}: {e}")
-    corr = [(ts, re.sub(r'\s+', ' ', t)[:150]) for ts, t in prompts
-            if len(t) < 320 and CORRECT.search(t) and not INTERRUPT.search(t)]
+            emit(f"  ! {t}: {e}")
+    corr = [(ts, re.sub(r'\s+', ' ', t)[:150]) for ts, t, corrective in prompts
+            if corrective and not INTERRUPT.search(t)]
     if corr:
-        print("correction-shaped prompts:", len(corr))
+        emit("correction-shaped prompts:", len(corr))
         for ts, t in corr[:6]:
-            print(f"  < {(ts or '?')[11:16]} {t}")
-    short = [t for _, t in prompts if len(t.strip()) < 25 and not ATTACH.match(t)]
+            emit(f"  < {(ts or '?')[11:16]} {t}")
+    short = [t for _, t, _ in prompts if len(t.strip()) < 25 and not ATTACH.match(t)]
     if short:
-        short_rows = [(ts, t) for ts, t in prompts if len(t.strip()) < 25 and not ATTACH.match(t)]
-        print("terse prompts:", len(short_rows))
+        short_rows = [(ts, t) for ts, t, _ in prompts if len(t.strip()) < 25 and not ATTACH.match(t)]
+        emit("terse prompts:", len(short_rows))
         for ts, t in short_rows[:6]:
-            print(f"  > {(ts or '?')[11:16]} {t.strip()[:60]}")
+            emit(f"  > {(ts or '?')[11:16]} {t.strip()[:60]}")
     if episodes:
-        print("skill episodes:")
+        emit("skill episodes:")
         ranked = sorted(enumerate(episodes),
                         key=lambda row: (bool(row[1]["correction"]), len(row[1]["errors"]), -row[0]),
                         reverse=True)[:6]
@@ -206,15 +249,32 @@ for p in files:
             prompt = re.sub(r"\s+", " ", episode["prompt"])[:120] or "N/A"
             correction = re.sub(r"\s+", " ", episode["correction"] or "")[:120] or "none"
             reads = ",".join(dict.fromkeys(episode["reads"])) or "none"
-            print(f"  @ {(episode['ts'] or '?')[11:16]} {episode['name']} | prompt={prompt}"
-                  f" | errors={len(episode['errors'])} | correction={correction} | reads={reads}")
-    tool_all.update(tools)
+            emit(f"  @ {(episode['ts'] or '?')[11:16]} {episode['name']} | prompt={prompt}"
+                 f" | errors={len(episode['errors'])} | env={len(episode['env'])} | correction={correction} | reads={reads}")
+    return {"prompts": len(prompts), "lines": out, "tools": tools, "skills": skills}
+
+
+tool_all, skill_all, pair_all = collections.Counter(), collections.Counter(), collections.Counter()
+kept = skipped = 0
+for p in files:
+    session = read_session(p)
+    if not session["prompts"]:
+        skipped += 1
+        continue
+    print("\n".join(session["lines"]))
+    kept += 1
+    tool_all.update(session["tools"])
+    skills = session["skills"]
     skill_all.update(n for _, n in skills)
     for a, b in zip(skills, skills[1:]):
         pair_all[f"{a[1]} -> {b[1]}"] += 1
+    if kept >= nsess:
+        break
 
 print("\n## aggregate")
-print("sessions:", len(files))
+print("sessions:", kept)
+if skipped:
+    print("sessions without prompt skipped:", skipped)
 print("tools:", ", ".join(f"{k}x{v}" for k, v in tool_all.most_common(15)) or "none")
 print("skills:", ", ".join(f"{k}x{v}" for k, v in skill_all.most_common(20)) or "none")
 print("skill chains:", ", ".join(f"{k} x{v}" for k, v in pair_all.most_common(10)) or "none")
@@ -223,7 +283,7 @@ PY
 
 Substitute the working directory, the day count, the session count, and the scope into the four arguments, in that order. The working directory is the one Claude Code names, `C:\…` on Windows: under Git Bash `$PWD` is `/c/…` and the script maps it back, and a slug with no transcript directory ends the probe with `N/A`, never an empty digest. Run `python3`, else `python` where only that one exists. A duration depth passes its day count and the session cap of 40; a count depth passes that count and the default 30-day window.
 
-The digest is the only transcript material that enters context. It carries, per session: the title, the time span, the prompt count, the compaction and interrupt counts, the tool histogram, the ordered skill chain, the sub-agents, the tool errors grouped by tool with six one-line excerpts, timestamped correction/terse prompts, and up to six evidence-ranked skill episodes (correction first, then errors). An episode names the invoking prompt, error count, next correction-shaped prompt, and directly observed skill-file reads; it does not carry an assistant answer or prove success. System reminders, command wrappers, attachment markers and every line the host injects (`isMeta`: skill bodies and sub-agent hand-backs; compaction summaries) are filtered out of the prompt counts, so an episode's `prompt` is the last message the user actually typed before the skill. A slash command the user typed counts as a skill invocation, and its own text is the episode's prompt, once its skill body follows; the `Skill` tool calls are counted as before. Typographic apostrophes are normalized so the French correction patterns match.
+The digest is the only transcript material that enters context. It carries, per session: the title, the time span, the prompt count, the compaction and interrupt counts, the tool histogram, the ordered skill chain, the sub-agents, the tool errors grouped by tool with six one-line excerpts, timestamped correction/terse prompts, and up to six evidence-ranked skill episodes (correction first, then errors other than environment). An episode names the invoking prompt, the number of errors other than environment and the number of environment errors (delay, permission, validator), next correction-shaped prompt, and directly observed skill-file reads (a `Read` in any path style, or a `Bash`/`PowerShell` command that opens the file: never a write, an in-place edit, or a diff filtered by `head`); it does not carry an assistant answer or prove success. System reminders, command wrappers, attachment markers and every line the host injects (`isMeta`: skill bodies and sub-agent hand-backs; compaction summaries) are filtered out of the prompt counts, so an episode's `prompt` is the last message the user actually typed before the skill. A slash command the user typed counts as a skill invocation, and its own text is the episode's prompt, once its skill body follows; the `Skill` tool calls are counted as before. A correction is a prompt that contradicts or redoes the work; the answer to a numbered list (`1. ok 2. non`) and a `non` that answers a question or an invitation of the assistant are not corrections. Typographic apostrophes are normalized so the French correction patterns match.
 
 ### Step 3 — Resolve availability, provenance, and the bounded contract sample
 
@@ -236,7 +296,7 @@ Classify every invoked skill by marketplace ownership:
 
 An installed cache path is always an inspection source, never an edit target. When the current workspace is the `my-marketplace` source repository and `plugins/<plugin>/skills/<skill>/SKILL.md` exists, prefer that canonical file. Otherwise read the active installed `SKILL.md` only as a contract snapshot.
 
-For `skill-quality`, inspect the skill selected by `--skill`, or at most three candidates ranked by observed correction, observed errors, then invocation count. Read each active `SKILL.md` and only the action files named by the episode's `reads` field or unambiguously selected by its invocation. If the selected action cannot be established, assess the router only and say so. Do not infer the quality of an unread action.
+For `skill-quality`, inspect the skill selected by `--skill`, or at most three candidates ranked by observed correction, observed errors other than environment, then invocation count; an environment error (delay, permission refusal, validator report) is never a contract defect by itself. Read each active `SKILL.md` and only the action files named by the episode's `reads` field or unambiguously selected by its invocation. If the selected action cannot be established, assess the router only and say so. Do not infer the quality of an unread action.
 
 ### Step 4 — Collect official token telemetry when applicable
 
@@ -263,7 +323,7 @@ Interpret the official `totals`, `rows`, and `coverage` fields through the bound
 
 Work only from the digest, the availability/provenance inventory, the bounded contracts selected in Step 3, and the optional official telemetry report from Step 4. Each finding names its evidence.
 
-**Frictions.** What cost time. Read `tool errors`, `interrupts`, `compactions`, and `correction-shaped prompts`. Group by cause, not by occurrence. Distinguish a one-off from a pattern: a signal seen in a single session is an anecdote, the same signal across two or more sessions is a finding. An error excerpt is not automatically waste: exclude an expected negative test, deliberate probe, sandbox refusal, or ambiguous failure from ranked cost unless the episode proves avoidable rework. A compaction supports excessive session load, but not one unique cause; name competing explanations unless the episode evidence discriminates them.
+**Frictions.** What cost time. Read `tool errors`, `interrupts`, `compactions`, and `correction-shaped prompts`. Group by cause, not by occurrence. Distinguish a one-off from a pattern: a signal seen in a single session is an anecdote, the same signal across two or more sessions is a finding. An error excerpt is not automatically waste: an episode's `env` count (delay, permission refusal, validator report) is context, never a ranked cost; exclude an expected negative test, deliberate probe, sandbox refusal, or ambiguous failure from ranked cost unless the episode proves avoidable rework. A compaction supports excessive session load, but not one unique cause; name competing explanations unless the episode evidence discriminates them.
 
 **Skills.** How the skill surface was actually used. Compare invocations against capabilities proven available at that session date. Report selection, repetition, and work apparently done by hand only when an episode names the intent and the available skill covers it. A long tool list with no skill is a candidate for inspection, not proof that a skill was missed. Do not call a repeated invocation redundant without evidence that the first invocation had already completed the same job.
 
@@ -286,7 +346,7 @@ Fill [the debrief template](../assets/debrief.md) and display it exactly once. W
 - Lead with the single change that would have saved the most time in the window, stated as an action the user can take now.
 - Rank recommendations by observed cost — frequency times the time visibly lost — not by how easy they are to apply.
 - Each recommendation carries its evidence inline: session id, date, and the signal it rests on.
-- Report coverage honestly: number of sessions read, window, and what was unavailable (`N/A` probes). A thin window produces a short report, not an inflated one.
+- Report coverage honestly: number of sessions read, number of sessions without a prompt skipped, window, and what was unavailable (`N/A` probes). A thin window produces a short report, not an inflated one.
 - Never quote more than a line of user prose, never a tool result body, never file contents. The report describes process, not work product.
 - Never grade the user and never grade the assistant. Findings are mechanical: a signal, its frequency, its cost, its fix.
 - Never infer intent that no signal supports. When two readings of a signal are equally supported, say so in one clause and keep both.
