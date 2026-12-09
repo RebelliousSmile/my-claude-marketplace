@@ -55,3 +55,7 @@ Même piège pour un refus « aucun constat », sans motif à exiger : la suite 
 ## Une garde Python ne reproduit un défaut d'encodage que sous un environnement forcé
 
 Établi le 2026-12-09 (#32). Une garde qui lance du Python ne rend un défaut de codage rouge que si elle force `PYTHONUTF8=0`, `PYTHONIOENCODING=cp1252`, `LC_ALL=C`, `PYTHONCOERCECLOCALE=0`, sans hériter de `PYTHONUTF8` ni de `PYTHONIOENCODING` (`tools/eval/debrief-contract.mjs:23-25`). Un `open()` sans `encoding` ne plante pas sous cp1252, il décode autrement : `ça marche pas` ne correspond plus et `→ 😀` devient illisible. La garde `debrief-contract` sortait alors en 0 sur le code d'avant ; elle n'est rouge (rc=1 avant le code, verte après) qu'avec cet environnement.
+
+## Une garde par présence de chaîne se choisit un jeton que seule la clause gardée porte
+
+Établi le 2026-12-09 (#34). Une garde `text.includes(jeton)` (`tools/eval/aidd-delegation.mjs:204`) ne prouve rien si une autre ligne du fichier contient déjà le jeton : `forge.md` figurait ligne 10 de `10-forge.md` (7 occurrences au challenge du tour 1), donc la table de reprise pouvait disparaître sans que la garde rougisse. Prendre un jeton propre à la clause gardée (`registry missing`, `aidd-delegation.mjs:196`), retirer la clause et constater la garde rouge, restaurer et constater le vert. La preuve par mutation est posée dans `design-plugin.md` (« une garde s'y prouve en la cassant »).
