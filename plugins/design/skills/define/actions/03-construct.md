@@ -37,9 +37,11 @@ Distinctif par défaut : éviter le look générique par défaut du framework. L
 
 Un profil d'attributs + un token set proposé complet (forme schéma) + stratégie responsive + liste de composants candidats **avec leurs paires avant-plan/fond prévues**, présentés pour revue rapide, toute hypothèse signalée. Cette matière alimente `04-write-material`.
 
+En delta borné, la sortie prend la forme de `references/delta-scope.md § Forme`, couverte selon `§ Couverture` ; seuls les drivers du domaine sont questionnés.
+
 ## Test
 
-Le core trio (palette · type · jeu d'icônes) a été présenté pour approbation avant l'échelle complète ; au plus 3–4 questions en une passe ; chaque driver non répondu a un défaut consigné ; la palette est délibérément liée à la personnalité (pas le look stock) ; un seul jeu d'icônes sans emoji ; les paires avant-plan/fond sont **nommées** — pas seulement les couleurs — et chacune passe la barre ; la stratégie responsive nomme mobile-core / enriched / mobile-only ; l'inventaire est explicitement *candidat*.
+En delta borné : `references/delta-scope.md § Test`. Sinon : le core trio (palette · type · jeu d'icônes) a été présenté pour approbation avant l'échelle complète ; au plus 3–4 questions en une passe ; chaque driver non répondu a un défaut consigné ; la palette est délibérément liée à la personnalité (pas le look stock) ; un seul jeu d'icônes sans emoji ; les paires avant-plan/fond sont **nommées** — pas seulement les couleurs — et chacune passe la barre ; la stratégie responsive nomme mobile-core / enriched / mobile-only ; l'inventaire est explicitement *candidat*.
 
 ## En aval
 

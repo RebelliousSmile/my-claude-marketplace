@@ -38,6 +38,8 @@ Chemin maquettes. Capturer l'évidence visuelle d'une référence livrée, puis 
 
 Un token set proposé complet (forme schéma) + stratégie responsive observée + liste de composants candidats **avec leurs paires avant-plan/fond observées**, présentés pour revue rapide. Toute hypothèse va sous "Open questions". Cette matière alimente `04-write-material`.
 
+En delta borné, la sortie prend la forme de `references/delta-scope.md § Forme`, couverte selon `§ Couverture`.
+
 ## Test
 
-Le token set couvre chaque groupe requis du schéma ; les paires texte/fond **observées dans la référence** sont relevées nommément — avant-plan et fond, y compris hors `color.semantic` — et chacune porte un verdict de contraste ; chaque composant candidat porte les siennes ; chaque valeur supposée est signalée ; l'inventaire de composants est explicitement marqué *candidat*, pas figé.
+En delta borné : `references/delta-scope.md § Test`. Sinon : le token set couvre chaque groupe requis du schéma ; les paires texte/fond **observées dans la référence** sont relevées nommément — avant-plan et fond, y compris hors `color.semantic` — et chacune porte un verdict de contraste ; chaque composant candidat porte les siennes ; chaque valeur supposée est signalée ; l'inventaire de composants est explicitement marqué *candidat*, pas figé.

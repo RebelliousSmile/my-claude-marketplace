@@ -6,6 +6,8 @@
   { "prompt": "j'ai exporté mon projet depuis l'outil de design, extrais-en les tokens", "expect_action": "intake" },
   { "prompt": "design un système depuis cette user story, sans référence visuelle", "expect_action": "intake" },
   { "prompt": "on a un brief client, pas de maquette, crée le design system", "expect_action": "intake" },
+  { "prompt": "extrais seulement les formulaires de cette maquette, notre contrat est déjà figé", "expect_action": "intake" },
+  { "prompt": "complète le brouillon avec la navigation, à partir de ce brief", "expect_action": "intake" },
   { "prompt": "écris la matière de design depuis ces tokens qu'on a validés", "expect_action": "write-material" },
   { "prompt": "challenge la direction de ce design system", "expect_action": null },
   { "prompt": "fige le contrat et écris le manifeste", "expect_action": null },

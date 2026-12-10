@@ -10,6 +10,8 @@
 
 ## Process
 
+En delta borné, `references/delta-scope.md § Écriture` prime : sur un contrat figé, rien n'est écrit et le delta va à `adjust` ; sur un brouillon, seul le domaine change.
+
 Suivre la procédure partagée : `${DESIGN_PLUGIN_ROOT}/references/write-system-procedure.md` — **avec ces surcharges propres à `define`** :
 
 1. **Statut brouillon** — `design-system.md` porte explicitement la mention `status: brouillon / non figé` près de la ligne `version:`. `define` n'arbitre pas et ne canonise pas ; le figeage est le rôle de `adjust`.
@@ -42,8 +44,8 @@ Suivre la procédure partagée : `${DESIGN_PLUGIN_ROOT}/references/write-system-
 - Lister chaque chemin écrit/régénéré.
 - Donner la version (`0.1.0`) et une provenance en une ligne, avec le statut **brouillon**.
 - Faire remonter les Open questions non résolues.
-- Suggérer l'étape suivante de l'entonnoir : invoquer **`design:destructure`** (challenger la direction avant de figer) — et non plus `wireframe`/`component`.
+- Suggérer l'étape suivante de l'entonnoir : invoquer **`design:destructure`** (challenger la direction avant de figer) — et non plus `wireframe`/`component` ; en delta sur contrat figé, **`design:adjust`**.
 
 ## Test
 
-`design/tokens.json` et `design/design-system.md` existent ; **rien n'a été écrit sous `design/adapters/`** ; § Provenance nomme chaque consommateur détecté et sa preuve ; `design-system.md` a les 5 sections requises, une ligne `version:`, le statut **brouillon**, et un inventaire de composants en **prose candidate** dont les colonnes fonds/avant-plans sont renseignées pour chaque composant affichant du texte ; **aucun** artefact du contrat (`components.json`, `policies.json`, `oracle.json`, `release.json`) n'a été écrit.
+En delta borné : `references/delta-scope.md § Test`. Sinon : `design/tokens.json` et `design/design-system.md` existent ; **rien n'a été écrit sous `design/adapters/`** ; § Provenance nomme chaque consommateur détecté et sa preuve ; `design-system.md` a les 5 sections requises, une ligne `version:`, le statut **brouillon**, et un inventaire de composants en **prose candidate** dont les colonnes fonds/avant-plans sont renseignées pour chaque composant affichant du texte ; **aucun** artefact du contrat (`components.json`, `policies.json`, `oracle.json`, `release.json`) n'a été écrit.

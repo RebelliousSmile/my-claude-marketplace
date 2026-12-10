@@ -46,7 +46,7 @@ Déclarées une seule fois ici ; `02-route` les lit, aucun autre fichier ne les 
 
 - **Signature d'entrée** : un élément doit évoluer.
 - **État du contrat** : figé.
-- **Séquence** : `destructure` autonome → `adjust` re-figeage du delta → `enforce` re-dérivation → `diffuse`.
+- **Séquence** : `destructure` autonome, ou `define` en delta borné si une référence ou un brief porte l'évolution → `adjust` re-figeage du delta → `enforce` re-dérivation → `diffuse`.
 - **Checkpoint humain** : le delta avant re-figeage (bump de version).
 - **Gate de sortie** : gate re-dérivé vert au seuil sur l'élément évolué.
 - **Condition d'arrêt** : delta re-figé, gate re-dérivé vert, élément diffusé.
