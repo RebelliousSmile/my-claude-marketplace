@@ -1,5 +1,25 @@
 # Changelog — design
 
+## [2.20.0] — 2026-12-11
+
+### Added
+
+- `define` : mode delta borné. Une demande qui nomme un domaine (formulaires, navigation…) d'un brouillon
+  ou d'un contrat figé ne produit plus un token set complet mais un delta sur ce domaine : valeurs
+  rattachées aux tokens existants, ajouts, modifications (ancien → nouveau), suppressions, composants
+  candidats avec leurs paires avant-plan/fond. Sur un contrat figé, rien n'est écrit sous `design/` : le
+  delta est remis à `adjust` (entrée « contrat figé + delta borné ») ; sur un brouillon, seul le domaine
+  change. Règle unique dans `define/references/delta-scope.md`, citée par les quatre actions.
+- `detail` : la classe `element-evolution` admet `define` en delta borné quand une référence ou un brief
+  porte l'évolution.
+- Scénarios de routage delta (`scenarios.json`, S6).
+
+### Notes
+
+- Avant, le test de `02-extract` exigeait un token set complet même pour un domaine d'un contrat figé,
+  alors qu'`adjust` accepte un delta borné ; et `04-write-material` aurait réécrit `tokens.json`, artefact
+  du contrat, hors de `adjust`.
+
 ## [2.19.1] — 2026-10-21
 
 ### Changed

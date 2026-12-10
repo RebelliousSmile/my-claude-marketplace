@@ -1,8 +1,8 @@
 ---
 name: define
-description: Creates mutable design material from a brief, visual reference, stylesheet, or existing rendered code. Use when the user wants to extract tokens, establish a draft direction, or build a design-system draft without freezing it.
+description: Creates mutable design material from a brief, visual reference, stylesheet, or existing rendered code, or a delta scoped to one domain of an existing system. Use when the user wants to extract tokens, establish a draft direction, build a design-system draft, or complete one domain of a draft or frozen contract, without freezing it.
 author: François-Xavier Guillois
-version: 2.15.1
+version: 2.16.0
 vibe_version: ">=1.0.0"
 permissions:
   - files
@@ -24,6 +24,7 @@ flowchart LR
   intake -->|reference or code| extract --> write-material --> done([draft])
   intake -->|brief only| construct --> write-material
   source -->|measured multi-page reference| copycat-fanout --> write-material
+  write-material -->|delta on a frozen contract| handoff([delta for adjust])
 ```
 
 Read only the next action in the selected path.
@@ -39,6 +40,7 @@ Read only the next action in the selected path.
 ## Routing
 
 - "create or extract design material from this source" → `intake`
+- "extract or construct only this domain of our existing system" → `intake`
 - "write this already prepared mutable token set" → `write-material`
 - "reconcile this measured multi-page reference" → `copycat-fanout`
 
@@ -49,3 +51,4 @@ Read only the next action in the selected path.
 - Treat existing rendered code as extraction evidence, not as a reason to run a complete lifecycle.
 - Write no contract root or generated adapter from this capability.
 - Present the palette, typography, and icon set before expanding the complete token set, then continue unless the user objects.
+- A request scoped to one domain of an existing draft or frozen contract yields a bounded delta, not a complete set: [delta-scope.md](references/delta-scope.md).
