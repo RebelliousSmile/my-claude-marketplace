@@ -54,6 +54,7 @@ if scope != "global" and not os.path.isdir(dirs[0]):
 CORRECT = re.compile(
     r"\b(nope|pas du tout|toujours pas|pas ça|je t'ai dit|je t'avais dit|tu n'as pas|"
     r"refais|recommence|annule|revert|undo|c'est faux|ça marche pas|ne marche pas|"
+    r"on a pourtant|pourtant on|on l'a déjà|déjà fait|"
     r"wrong|not what|still broken|doesn't work)\b", re.I)
 NON_HEAD = re.compile(r"^\W*non\b", re.I)
 LIST_HEAD = re.compile(r"^\s*(?:\d+[.)]|\d+\s+(?:oui|non|ok)\b)", re.I)
