@@ -4,6 +4,12 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.16.0] - 2026-12-17
+
+### Added
+
+- `overcode:alias cvs8` aligne un dépôt git sur deux branches de longue durée (production, développement) et son seul worktree principal, en local et sur son remote : worktrees propres et branches entièrement dans le développement supprimés sans accord, le reste soumis un à un, suppressions distantes groupées après accord explicite ; jamais de `--force`, de tag ni de release, un worktree sale ou verrouillé n'est jamais retiré (`overcode` 6.12.0, #35).
+
 ## [4.15.0] - 2026-12-09
 
 ### Added
