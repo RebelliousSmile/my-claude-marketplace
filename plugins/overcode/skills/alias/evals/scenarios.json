@@ -350,5 +350,33 @@
   {
     "prompt": "quiz-moi sur le projet",
     "expect_action": null
+  },
+  {
+    "prompt": "cvs8",
+    "expect_action": "cvs8"
+  },
+  {
+    "prompt": "alias cvs8",
+    "expect_action": "cvs8"
+  },
+  {
+    "prompt": "nettoie les branches et les worktrees du dépôt",
+    "expect_action": "cvs8"
+  },
+  {
+    "prompt": "ne garde que dev et prod",
+    "expect_action": "cvs8"
+  },
+  {
+    "prompt": "clean up the repo branches and worktrees",
+    "expect_action": "cvs8"
+  },
+  {
+    "prompt": "supprime cette branche de test",
+    "expect_action": null
+  },
+  {
+    "prompt": "termine la tâche et nettoie le worktree",
+    "expect_action": "endtask"
   }
 ]

@@ -38,6 +38,12 @@ Constaté le 2026-11-04 sur `overcode:control` (journal des lots, L8 et L9). L'a
 
 Le run se joue donc en deux passes d'agents neufs : la suite entière, puis, après retouche, les scénarios touchés, **y compris ceux dont une action citée a changé** (L4, parce que `03-stop` avait gagné une étape de rattrapage). Un critère obtenu par bon sens, sans instruction qui le porte, est un FAIL.
 
+## Un attendu de scénario cite la phrase du contrat qui le porte
+
+Établi le 2026-12-17 (#35, `cvs8-scenarios.md`). Trois manches de forge ont chacune trouvé un attendu que le contrat ne portait pas ou contredisait : S35 (worktree conservé alors que l'étape 6 le retirait), S9 (branche « non supprimée » sans phrase qui le dise), S31 (worktree retiré « après l'avoir vidé », sans instruction disant qui le vide). `pnpm test` ne lit pas ces attendus ; seule la relecture indépendante les a vus.
+
+Écrire chaque attendu avec la ligne ou la phrase du contrat qui le porte (S9 : `row "Branch checked out in a linked worktree that is kept"`). Pas de phrase à citer : corriger le contrat, ou retirer l'attendu.
+
 ## Une preuve réelle déroulée par l'auteur est une preuve faible
 
 Établi le 2026-12-09 (#30, `reprise-scenarios.md` run 3). Une preuve réelle d'un comportement délégué, déroulée par la session qui a écrit les consignes, n'est pas indépendante. Le chemin de refus (« sans confirmation, rien n'est écrit ») s'y réduit à la consigne : le scénario fournit lui-même la réponse et aucun processus n'exécute l'arrêt. Le consigner comme preuve faible, jamais comme PASS plein.

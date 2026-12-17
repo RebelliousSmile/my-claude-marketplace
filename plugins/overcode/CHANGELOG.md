@@ -2,6 +2,12 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [6.12.0] — 2026-12-17
+
+### Added
+
+- **`alias cvs8` aligne un dépôt sur deux branches** ([#35](https://github.com/RebelliousSmile/my-claude-marketplace/issues/35)). Onzième action de `alias` : elle ramène le dépôt courant, en local et sur son remote, à la branche de production, la branche de développement et son seul worktree principal. Les worktrees propres et non verrouillés, et les branches locales entièrement dans le développement (par fusion ou équivalence prouvée après réécriture d'historique), sont supprimés sans accord ; le reste est présenté un à un avec sa preuve ; les suppressions distantes sont groupées et attendent un accord explicite. Jamais de `--force`, de tag, de release ni d'avance de la production ; les branches de moins de 7 jours et celles qui ont une pull request ouverte sont conservées. Suite de scénarios : `skills/alias/evals/cvs8-scenarios.md` et sa fixture.
+
 ## [6.11.0] — 2026-12-09
 
 ### Changed
