@@ -26,6 +26,7 @@ Pendant le déroulé, un alias tient une ligne par étape. Toute question qu'il 
 | [`debrief`](#debrief) | transcripts + télémétrie AIDD optionnelle → méthode, qualité des skills et tokens | profondeur optionnelle, `--scope`, `--focus`, `--skill`, `--save <fichier.md>` |
 | [`verify-prod`](#verify-prod) | recettes du projet → goal borné → vérification au navigateur → nettoyage → rapport | numéros d'issues, `--base-url`, `--allow-write <#issue>`, `--recipes <fichier>` |
 | [`delve`](#delve) | sujet ou issue → spec brouillon → zones d'ombre → tours avec l'utilisateur → issue contrat, créée après accord ou réécrite directement sur `#N` | un sujet en conversation ou `#N` |
+| [`cvs8`](#cvs8) | inventaire du dépôt → suppressions sans perte → le reste soumis un par un → rapport | le dépôt courant |
 
 ---
 
@@ -144,6 +145,16 @@ Garanties portées par l'action :
 - **rapport** qui sépare `vérifié`, `constaté`, `non prouvé` et `sauté`, chacun avec sa preuve ou son motif ; la formulation du CHANGELOG est proposée, jamais écrite ni commitée.
 
 Syntaxe : `verify-prod <#issue>… [--base-url <url>] [--allow-write <#issue>]… [--recipes <fichier>]`.
+
+## `cvs8`
+
+Ramène le dépôt courant, en local comme sur son remote, à deux branches longues (production et développement) et à son seul worktree principal, et le prouve par un rapport. Les rôles viennent de `aidd_docs/memory/vcs.md` du dépôt traité ; à défaut, `main` (production) et `dev` (développement), et le rapport le dit.
+
+Un inventaire complet, en lecture seule, précède toute suppression : worktrees (propres, sales, verrouillés), branches locales et distantes avec leur avance et leur retard sur le développement, âge du dernier commit, pull request ouverte. Sans l'information de pull request (hôte autre que GitHub, `gh` absent ou non authentifié), ou avec un remote injoignable, `cvs8` refuse avant d'écrire.
+
+Seul est supprimé sans accord ce dont la perte est exclue : un worktree propre et non verrouillé dont le HEAD n'est pas détaché hors du développement et dont les fichiers ignorés se limitent à des dossiers de dépendances ou de build, une branche locale dont tous les commits sont dans le développement, par fusion ou par équivalence prouvée après une réécriture d'historique (même sujet, mêmes fichiers, même contenu final). Une branche avec des commits absents, un worktree sale ou verrouillé, un worktree en HEAD détaché hors du développement ou portant d'autres fichiers ignorés (`.env`), une pull request ouverte ou un dernier commit de moins de 7 jours sont soumis un par un. Quand le worktree principal est sur la production, `git branch -d` refuse une branche pourtant fusionnée : `cvs8` prouve l'ascendance (`git merge-base --is-ancestor`) puis emploie `git branch -D` en consignant le hash. Le développement en retard avance par `git merge --ff-only` ou `git fetch <remote> <dev>:<dev>` selon où il est extrait, jamais par `git pull`. Les suppressions distantes se présentent en un lot et attendent un accord explicite.
+
+`cvs8` ne pousse jamais de force, ne touche ni aux tags ni aux releases, ne fait jamais avancer la production, ne réécrit ni l'historique ni `vcs.md`, et ne remplace pas le nettoyage de `endtask`. Relancé sur un dépôt aligné, il ne change rien et le dit.
 
 ## Voir aussi
 

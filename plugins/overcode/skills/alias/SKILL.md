@@ -2,7 +2,7 @@
 name: alias
 description: Fires a pre-crafted workflow prompt for recurring project operations. Use for plan/review chains, project snapshots, session retrospectives, or visual reconciliation. Do NOT use for custom workflows or when direct control over each step is required.
 author: François-Xavier Guillois
-version: 4.11.0
+version: 4.12.0
 vibe_version: ">=1.0.0"
 permissions:
   - bash
@@ -35,6 +35,7 @@ Expands a short command into a well-crafted, pre-authored prompt that chains aid
 | 08  | `verify-prod` | Vérification en production, au navigateur, d'une liste fermée d'issues sous un goal borné (sorties prévues, deux essais, écriture seulement autorisée, nettoyage, rapport vérifié / non prouvé) | numéros d'issues + `--base-url`, `--allow-write <#issue>`, `--recipes <fichier>` |
 | 09  | `delve`       | Subject or issue → spec draft → shadow areas → standing answers → one grid for the user → issue carrying the contract, created after agreement or rewritten directly on `#N` | subject in context or `#N` |
 | 10  | `forge`       | Plan → implement → review and challenge the diff against the issue → correction phases in the same plan, until a round finds no blocking defect (3 corrections at most) | `#N`, else the plan in context |
+| 11  | `cvs8`        | Current git repository → two long-lived branches (production, development) and its main worktree alone, locally and on the remote: inventory, lossless deletions, the rest submitted one by one, report | none (current repository) |
 
 ## Default flow
 
@@ -51,6 +52,7 @@ Trigger-to-action mapping:
 - "verify-prod", "alias verify-prod", "vérifie en production", "vérifie la résolution en prod", "teste les correctifs en production avec Claude in Chrome", "verify the fixes in production", "check the issues are fixed in prod" → `verify-prod`
 - "delve", "alias delve", "delve #<n>", "le sujet est mûr, crée l'issue", "transforme la discussion en issue", "cadre l'issue", "turn this discussion into an issue", "the subject is ripe, write the issue" → `delve`
 - "forge", "alias forge", "forge #<n>", "implémente puis review et challenge", "implémente le plan de l'issue <n> jusqu'à ce qu'il tienne", "implement then review and challenge", "implement review challenge loop" → `forge`
+- "cvs8", "alias cvs8", "aligne le dépôt sur deux branches", "nettoie les branches et les worktrees du dépôt", "ne garde que dev et prod", "supprime les branches fusionnées et les worktrees restants", "clean up the repo branches and worktrees", "keep only the dev and prod branches" → `cvs8`
 
 ## Transversal rules
 
