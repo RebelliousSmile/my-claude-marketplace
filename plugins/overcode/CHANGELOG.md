@@ -2,6 +2,12 @@
 
 > Baseline établie le 2026-05-29 à partir de l'état courant ; transitions récentes reprises de l'historique git. Détail antérieur : `git log -- plugins/overcode plugins/aidd-overlay` (le plugin s'appelait `aidd-overlay` avant la 3.0.0).
 
+## [6.13.0] — 2026-12-18
+
+### Added
+
+- **`control` : la ligne `?` d'un lot reste dans le lot.** Un commentaire de lot, bloc de rattrapage et ligne `idle` compris, porte ses questions dans sa rubrique `?` et n'est suivi d'aucun bloc « Questions à trancher », quelle que soit la consigne de format de l'hôte ; `recap` et `stop` gardent ce bloc en fin de message. Règle dans `skills/control/SKILL.md` (5.2.0), `docs/workflow.md` § Commentateur ; scénarios C9 (`commentary-scenarios.md`) et L10 (`lifecycle-scenarios.md`).
+
 ## [6.12.0] — 2026-12-17
 
 ### Added
