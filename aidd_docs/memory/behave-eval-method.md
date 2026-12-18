@@ -48,6 +48,10 @@ Le run se joue donc en deux passes d'agents neufs : la suite entière, puis, apr
 
 Établi le 2026-12-09 (#30, `reprise-scenarios.md` run 3). Une preuve réelle d'un comportement délégué, déroulée par la session qui a écrit les consignes, n'est pas indépendante. Le chemin de refus (« sans confirmation, rien n'est écrit ») s'y réduit à la consigne : le scénario fournit lui-même la réponse et aucun processus n'exécute l'arrêt. Le consigner comme preuve faible, jamais comme PASS plein.
 
+## Un scénario qui écrit la consigne de l'hôte ne prouve pas la précédence sur la vraie règle globale
+
+Constaté le 2026-12-18 (`overcode:control`, C9 et L10). Un scénario dont la situation contient la consigne de l'hôte (« exige un bloc Questions à trancher ») prouve que `SKILL.md` l'emporte sur cette consigne simulée, pas sur la règle réelle de `~/.claude/CLAUDE.md`. Le consigner comme preuve faible. La précédence réelle se constate après `/reload-plugins` ou en session neuve, et se note à part : si la règle globale l'emporte, le dire, sans PASS.
+
 ## Une fixture sensible à git se rejoue hors de tout dépôt
 
 Établi le 2026-12-04 (#27). Quand la règle testée dépend de l'état git, la fixture lue sur place est toujours suivie par le dépôt du marketplace : elle passe par la branche « git » quoi qu'elle prétende tester. La copier hors de tout dépôt, et faire `git init` sur la copie pour la variante git.
