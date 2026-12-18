@@ -4,6 +4,12 @@ Journal au niveau du marketplace : ajout/retrait de plugins et changements trans
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/). Versionnement du marketplace en SemVer (`marketplace.json`).
 
+## [4.17.0] - 2026-12-18
+
+### Added
+
+- `overcode:control` : la ligne `?` d'un commentaire de lot reste dans le lot, sans bloc « Questions à trancher » en fin de réponse, quelle que soit la consigne de format de l'hôte ; `recap` et `stop` gardent ce bloc (`overcode` 6.13.0).
+
 ## [4.16.0] - 2026-12-17
 
 ### Added
