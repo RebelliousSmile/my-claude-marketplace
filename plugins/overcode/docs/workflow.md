@@ -100,7 +100,7 @@ Sortie : roadmap priorisée **plus le copy prêt à coller**.
 
 ## Commentateur — `control`
 
-Pendant une longue tâche ou une implémentation, on ouvre un second terminal « à côté » et on y lance `/overcode:control watch`. Cette session ne touche à rien : elle arme un Monitor sur `scripts/watch.sh`, qui interroge le dépôt (et, en option, le transcript JSONL de la session observée) toutes les 10 s et n'émet une ligne que lorsqu'un tick a vu quelque chose changer. Chaque ligne est un **lot** ; chaque lot reçoit un commentaire bref — ce qui a bougé, les risques en tête (fichier hors plan, test supprimé, secret touché, réécriture d'historique), l'intention présumée, ce qu'il faut vérifier.
+Pendant une longue tâche ou une implémentation, on ouvre un second terminal « à côté » et on y lance `/overcode:control watch`. Cette session ne touche à rien : elle arme un Monitor sur `scripts/watch.sh`, qui interroge le dépôt (et, en option, le transcript JSONL de la session observée) toutes les 10 s et n'émet une ligne que lorsqu'un tick a vu quelque chose changer. Chaque ligne est un **lot** ; chaque lot reçoit un commentaire bref — ce qui a bougé, les risques en tête (fichier hors plan, test supprimé, secret touché, réécriture d'historique), l'intention présumée, ce qu'il faut vérifier. Les questions d'un lot restent dans sa ligne `?`, sans bloc « Questions à trancher » en fin de réponse ; `recap` et `stop` suivent la règle générale de l'hôte.
 
 | Action | Moment |
 |---|---|
