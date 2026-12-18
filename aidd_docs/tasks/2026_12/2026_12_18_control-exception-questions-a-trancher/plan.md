@@ -37,4 +37,4 @@ Source: `aidd_docs/tasks/2026_12/2026_12_18_control-exception-questions-a-tranch
 | Rédaction des skills : exhaustif, agnostique, le moins de mots possible | la règle de `SKILL.md` ne cite pas le `CLAUDE.md` de l'utilisateur |
 | Un attendu de scénario cite la phrase du contrat qui le porte | C9 et L10 citent la phrase de `SKILL.md` |
 | `CONTRIBUTING.md` § Versionnement : ajout de règle = mineur, un bump se consigne dans le `CHANGELOG.md` du plugin | `overcode` passe de 6.12.0 à 6.13.0 |
-| Pas de commit, de tag ni de release sans demande ; tag et release par `pnpm supervise` seul | le plan s'arrête aux fichiers modifiés |
+| Pas de commit, de tag ni de release sans demande ; tag et release à la release du dépôt (`/overcode:changelog`), pas à l'implémentation | le plan s'arrête aux fichiers modifiés |
